@@ -1,0 +1,1456 @@
+<title>FORJA 3.0 - 150 figuras de ejercicio</title>
+<style>
+:root{
+  --paper:#EFF2F6; --surface:#FFFFFF; --surface2:#F6F8FB; --line:#D9DFE8;
+  --ink:#141821; --muted:#5B6473; --accent:#C33218; --accent-soft:#E79881;
+  --shadow:0 1px 2px rgba(20,24,33,.06),0 8px 20px -12px rgba(20,24,33,.22);
+  --is-dark:0;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --paper:#0E1117; --surface:#161A22; --surface2:#1D222C; --line:#272D39;
+    --ink:#E4E9F1; --muted:#8C96A6; --accent:#F0522F; --accent-soft:#C4705A;
+    --shadow:0 1px 2px rgba(0,0,0,.5),0 10px 24px -14px rgba(0,0,0,.8);
+    --is-dark:1;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0E1117; --surface:#161A22; --surface2:#1D222C; --line:#272D39;
+  --ink:#E4E9F1; --muted:#8C96A6; --accent:#F0522F; --accent-soft:#C4705A;
+  --shadow:0 1px 2px rgba(0,0,0,.5),0 10px 24px -14px rgba(0,0,0,.8);
+  --is-dark:1;
+}
+:root[data-theme="light"]{
+  --paper:#EFF2F6; --surface:#FFFFFF; --surface2:#F6F8FB; --line:#D9DFE8;
+  --ink:#141821; --muted:#5B6473; --accent:#C33218; --accent-soft:#E79881;
+  --shadow:0 1px 2px rgba(20,24,33,.06),0 8px 20px -12px rgba(20,24,33,.22);
+  --is-dark:0;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:ui-sans-serif,system-ui,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  font-size:15px; line-height:1.5; -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px 72px}
+header{padding:34px 0 18px}
+.mark{
+  font-size:12px; font-weight:800; letter-spacing:.34em; text-transform:uppercase;
+  color:var(--accent); display:flex; align-items:center; gap:10px;
+}
+.mark::after{content:"";flex:1;height:1px;background:var(--line)}
+.ver{font-size:11px;letter-spacing:.08em;padding:2px 7px;border-radius:999px;border:1px solid var(--accent);color:var(--accent);font-weight:700}
+h1{
+  margin:.35em 0 .2em; font-size:clamp(26px,4vw,38px); line-height:1.1;
+  font-weight:800; letter-spacing:-.02em; text-wrap:balance;
+}
+.lede{margin:0;color:var(--muted);max-width:62ch}
+.bar{
+  position:sticky; top:0; z-index:30; background:var(--paper);
+  padding:12px 0; border-bottom:1px solid var(--line); margin-bottom:26px;
+}
+.bar-in{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{
+  font:inherit; font-size:13px; padding:5px 13px; border-radius:999px; cursor:pointer;
+  border:1px solid var(--line); background:var(--surface); color:var(--muted);
+}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.chip:focus-visible,.card:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.spacer{flex:1}
+.tog{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--muted);cursor:pointer;white-space:nowrap}
+.tog input{accent-color:var(--accent);width:15px;height:15px}
+section{margin-bottom:34px;scroll-margin-top:76px}
+.ghead{display:flex;align-items:baseline;gap:12px;margin:0 0 14px}
+.ghead h2{margin:0;font-size:13px;font-weight:800;letter-spacing:.18em;text-transform:uppercase}
+.gcount{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(236px,1fr))}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.card{
+  background:var(--surface); border:1px solid var(--line); border-radius:12px;
+  padding:9px 9px 11px; text-align:left; font:inherit; color:inherit; cursor:pointer;
+  display:flex; flex-direction:column; gap:7px; transition:border-color .12s,box-shadow .12s;
+}
+.card:hover{border-color:var(--accent);box-shadow:var(--shadow)}
+.cvwrap{position:relative;background:var(--surface2);border-radius:8px;overflow:hidden}
+canvas{display:block;width:100%;height:auto}
+.num{
+  position:absolute;top:5px;left:7px;font:600 10px/1 ui-monospace,SFMono-Regular,Menlo,monospace;
+  color:var(--muted);font-variant-numeric:tabular-nums;
+}
+.step{
+  position:absolute;bottom:5px;left:50%;transform:translateX(-50%);
+  font:700 9px/1 ui-sans-serif,system-ui,sans-serif;letter-spacing:.13em;
+  text-transform:uppercase;color:var(--muted);
+  background:var(--surface);border:1px solid var(--line);border-radius:999px;
+  padding:3px 8px;white-space:nowrap;
+}
+.dlg .pair{margin:14px 0}
+.dlg .step{font-size:10px;padding:4px 10px}
+.nm{font-size:13px;font-weight:600;line-height:1.25}
+.mu{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:5px;line-height:1.3}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--accent);flex:none}
+.dot.s{background:var(--accent-soft)}
+dialog{
+  border:1px solid var(--line); border-radius:16px; background:var(--surface); color:var(--ink);
+  padding:0; max-width:min(560px,94vw); box-shadow:var(--shadow);
+}
+dialog::backdrop{background:rgba(8,10,14,.62)}
+.dlg{padding:18px}
+.dlg h3{margin:0;font-size:19px;font-weight:700;letter-spacing:-.01em}
+.dlg .id{font:11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--muted);margin-top:5px}
+.dlg .cvwrap{margin:14px 0}
+.dlg .mu{font-size:13px;margin-bottom:4px}
+.close{
+  margin-top:12px;width:100%;font:inherit;font-size:14px;font-weight:600;padding:9px;
+  border-radius:9px;border:1px solid var(--line);background:var(--surface2);color:var(--ink);cursor:pointer;
+}
+.note{margin-top:26px;font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:16px}
+.note b{color:var(--ink);font-weight:600}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<div class="wrap">
+<header>
+  <div class="mark">Forja · catálogo de figuras <span class="ver">v3.0</span></div>
+  <h1>150 ejercicios, inicio y fin</h1>
+  <p class="lede">Dos dibujos por ejercicio — cómo empieza y cómo termina el movimiento —
+  con el equipo real y el músculo que trabaja marcado en rojo. Toca cualquiera para verlo
+  en grande. El número de la esquina es para que me digas cuál hay que corregir.</p>
+</header>
+<div class="bar"><div class="bar-in" id="chips"></div></div>
+<div id="cat"></div>
+<p class="note"><b>Cómo revisarlo:</b> ve grupo por grupo y apúntame el número y qué falla
+(postura, equipo que falta, músculo mal marcado). Con esa lista corrijo solo esos.</p>
+</div>
+<dialog id="dlg"><div class="dlg">
+  <h3 id="dnm"></h3><div class="id" id="did"></div>
+  <div class="pair">
+    <div class="cvwrap"><canvas id="dcvA" width="400" height="400"></canvas><span class="step">Inicio</span></div>
+    <div class="cvwrap"><canvas id="dcvB" width="400" height="400"></canvas><span class="step">Fin</span></div>
+  </div>
+  <div class="mu"><span class="dot"></span><span id="dp"></span></div>
+  <div class="mu"><span class="dot s"></span><span id="ds"></span></div>
+  <button class="close" id="dclose">Cerrar</button>
+</div></dialog>
+<script>
+(function(){
+/* ===========================================================
+   FORJA — motor de figuras estáticas (v7)
+   Lienzo 64x64. Suelo G=57. Figura mira hacia +x.
+   Angulos: hDn(0)=abajo, 90=+x (adelante), 180=arriba, -90=-x (atras)
+   =========================================================== */
+const D2R=Math.PI/180,G=57,T=15.8,AU=8.8,AF=8.3,LU=11.4,LF=10.3,SHW=3.55,HPW=2.35;
+const hUp=a=>[Math.sin(a*D2R),-Math.cos(a*D2R)];
+const hDn=a=>[Math.sin(a*D2R),Math.cos(a*D2R)];
+const lerp=(a,b,t)=>a+(b-a)*t;
+const add=(a,b)=>[a[0]+b[0],a[1]+b[1]];
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1]];
+const mul=(a,k)=>[a[0]*k,a[1]*k];
+const mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];
+const norm=v=>{const d=Math.hypot(v[0],v[1])||1;return [v[0]/d,v[1]/d];};
+const hx2rgb=h=>{h=h.replace('#','');return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)];};
+const mixHex=(a,b,k)=>{const A=hx2rgb(a),B=hx2rgb(b);return 'rgb('+Math.round(A[0]+(B[0]-A[0])*k)+','+Math.round(A[1]+(B[1]-A[1])*k)+','+Math.round(A[2]+(B[2]-A[2])*k)+')';};
+const mixPair=(lo,hi,k)=>[mixHex(lo[0],hi[0],k),mixHex(lo[1],hi[1],k)];
+
+function ik2(root,eff,l1,l2,pref){
+  let dx=eff[0]-root[0],dy=eff[1]-root[1],d=Math.hypot(dx,dy);
+  const mx=l1+l2-1e-3,mn=Math.abs(l1-l2)+1e-3;
+  let e=[eff[0],eff[1]];
+  if(d>mx){e=[root[0]+dx/d*mx,root[1]+dy/d*mx];d=mx;}
+  else if(d<mn){e=[root[0]+dx/d*mn,root[1]+dy/d*mn];d=mn;}
+  dx=e[0]-root[0];dy=e[1]-root[1];
+  const a=Math.acos(Math.max(-1,Math.min(1,(l1*l1+d*d-l2*l2)/(2*l1*d))));
+  const b=Math.atan2(dy,dx);
+  const c1=[root[0]+l1*Math.cos(b+a),root[1]+l1*Math.sin(b+a)];
+  const c2=[root[0]+l1*Math.cos(b-a),root[1]+l1*Math.sin(b-a)];
+  const m=mid(root,e),p=hDn(pref);
+  const d1=(c1[0]-m[0])*p[0]+(c1[1]-m[1])*p[1],d2=(c2[0]-m[0])*p[0]+(c2[1]-m[1])*p[1];
+  return {j:d1>=d2?c1:c2,e};
+}
+
+/* ---------------- resolucion de pose ---------------- */
+function armOf(p,s,root){
+  if(('wr'+s) in p){const eb=(('eb'+s)in p)?p['eb'+s]:-60;return ik2(root,p['wr'+s],AU,AF,eb);}
+  const sa=(('sh'+s)in p)?p['sh'+s]:4, fa=(('fa'+s)in p)?p['fa'+s]:sa;
+  const el=add(root,mul(hDn(sa),AU));
+  return {j:el,e:add(el,mul(hDn(fa),AF))};
+}
+function legOf(p,s,root){
+  if(('ak'+s) in p){const kb=(('kb'+s)in p)?p['kb'+s]:90;return ik2(root,p['ak'+s],LU,LF,kb);}
+  const ha=(('hp'+s)in p)?p['hp'+s]:2, sn=(('sn'+s)in p)?p['sn'+s]:ha;
+  const kn=add(root,mul(hDn(ha),LU));
+  return {j:kn,e:add(kn,mul(hDn(sn),LF))};
+}
+function handDir(p,s,arm){
+  if(('hn'+s) in p){const a=p['hn'+s]*D2R;return [Math.cos(a),Math.sin(a)];}
+  return norm(sub(arm.e,arm.j));
+}
+function footDir(p,s,leg){
+  if(('ft'+s) in p){const a=p['ft'+s]*D2R;return [Math.cos(a),Math.sin(a)];}
+  let d=norm(sub(leg.e,leg.j));let fd=[-d[1],d[0]];if(fd[1]<0)fd=[-fd[0],-fd[1]];return fd;
+}
+function solve(p,front){
+  const hip=[p.px,p.py], to=p.to||0, hd=('hd'in p)?p.hd:0;
+  const up=hUp(to), rt=[-up[1],up[0]];
+  const sh=add(hip,mul(up,T));
+  const shN=front?add(sh,mul(rt,SHW)):sh;
+  const shF=front?add(sh,mul(rt,-SHW)):sh;
+  const hpN=front?add(hip,mul(rt,HPW)):add(hip,[0.3,0]);
+  const hpF=front?add(hip,mul(rt,-HPW)):hip;
+  const armN=armOf(p,'N',shN), legN=legOf(p,'N',hpN);
+  const hasAF=('shF'in p)||('wrF'in p), hasLF=('hpF'in p)||('akF'in p);
+  const armF=(hasAF||front)?armOf(p,'F',shF):null;
+  const legF=(hasLF||front)?legOf(p,'F',hpF):null;
+  return {hip,to,hd,sh,up,rt,shN,shF,hpN,hpF,armN,armF,legN,legF,
+          ftN:footDir(p,'N',legN), ftF:legF?footDir(p,'F',legF):null,
+          hnN:handDir(p,'N',armN), hnF:armF?handDir(p,'F',armF):null, front:!!front};
+}
+
+/* ---------------- perfiles / contornos ---------------- */
+function prof(keys,u){
+  if(u<=keys[0][0])return keys[0][1];
+  for(let i=1;i<keys.length;i++){
+    if(u<=keys[i][0]){const k0=keys[i-1],k1=keys[i];return lerp(k0[1],k1[1],(u-k0[0])/(k1[0]-k0[0]));}
+  }
+  return keys[keys.length-1][1];
+}
+function chainPts(joints,wkeys,N){
+  const segs=[];let tot=0;
+  for(let i=1;i<joints.length;i++){const l=Math.hypot(joints[i][0]-joints[i-1][0],joints[i][1]-joints[i-1][1]);segs.push(l);tot+=l;}
+  if(tot<=0)return [];
+  const raw=[];
+  for(let s=0;s<=N;s++){
+    let target=s/N*tot,i=0;
+    while(i<segs.length-1&&target>segs[i]){target-=segs[i];i++;}
+    const f=segs[i]>0?target/segs[i]:0;
+    raw.push([lerp(joints[i][0],joints[i+1][0],f),lerp(joints[i][1],joints[i+1][1],f),s/N]);
+  }
+  const sm=[];
+  for(let s=0;s<=N;s++){
+    if(s===0||s===N){sm.push(raw[s]);continue;}
+    sm.push([raw[s-1][0]*0.25+raw[s][0]*0.5+raw[s+1][0]*0.25,
+             raw[s-1][1]*0.25+raw[s][1]*0.5+raw[s+1][1]*0.25,raw[s][2]]);
+  }
+  return sm.map(p=>[p[0],p[1],prof(wkeys,p[2]),p[2]]);
+}
+function outline(ctx,pts,wl,wr){
+  const n=pts.length,Lp=[],Rp=[];
+  for(let i=0;i<n;i++){
+    const p=pts[i],q=pts[Math.min(i+1,n-1)],o=pts[Math.max(i-1,0)];
+    let tx=q[0]-o[0],ty=q[1]-o[1];const tl=Math.hypot(tx,ty)||1;tx/=tl;ty/=tl;
+    const nx=-ty,ny=tx;
+    const a=wl?wl[i]:p[2],b=wr?wr[i]:p[2];
+    Lp.push([p[0]+nx*a,p[1]+ny*a,tx,ty]);Rp.push([p[0]-nx*b,p[1]-ny*b,tx,ty]);
+  }
+  ctx.beginPath();
+  ctx.moveTo(Lp[0][0],Lp[0][1]);
+  for(let i=1;i<n;i++){const m=mid(Lp[i-1],Lp[i]);ctx.quadraticCurveTo(Lp[i-1][0],Lp[i-1][1],m[0],m[1]);}
+  ctx.lineTo(Lp[n-1][0],Lp[n-1][1]);
+  const e=pts[n-1],we=(wl?wl[n-1]:e[2]);
+  ctx.quadraticCurveTo(e[0]+Lp[n-1][2]*we*1.25,e[1]+Lp[n-1][3]*we*1.25,Rp[n-1][0],Rp[n-1][1]);
+  for(let i=n-2;i>=0;i--){const m=mid(Rp[i+1],Rp[i]);ctx.quadraticCurveTo(Rp[i+1][0],Rp[i+1][1],m[0],m[1]);}
+  ctx.lineTo(Rp[0][0],Rp[0][1]);
+  const s=pts[0],ws=(wl?wl[0]:s[2]);
+  ctx.quadraticCurveTo(s[0]-Lp[0][2]*ws*1.25,s[1]-Lp[0][3]*ws*1.25,Lp[0][0],Lp[0][1]);
+  ctx.closePath();
+}
+const LEGW=[[0,3.15],[0.16,3.5],[0.34,3.15],[0.465,2.1],[0.53,2.1],[0.63,2.9],[0.8,2.05],[1,1.12]];
+const ARMW=[[0,2.18],[0.14,2.14],[0.3,2.3],[0.46,1.63],[0.54,1.53],[0.66,1.93],[0.86,1.35],[1,0.95]];
+const TWF=[[0,2.26],[0.15,2.38],[0.45,2.18],[0.68,3.3],[0.86,3.15],[1,2.18]];
+const TWB=[[0,3.3],[0.07,3.62],[0.2,2.82],[0.4,2.38],[0.62,2.78],[0.83,3.1],[1,2.28]];
+const TWFR=[[0,3.45],[0.14,3.05],[0.38,2.72],[0.58,3.35],[0.8,4.05],[0.93,3.75],[1,2.5]];
+function limb(ctx,joints,wkeys,fill,stroke,sw){
+  const pts=chainPts(joints,wkeys,22);
+  if(!pts.length)return pts;
+  outline(ctx,pts);
+  ctx.fillStyle=fill;ctx.fill();
+  if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=sw||0.3;ctx.stroke();}
+  return pts;
+}
+function torsoPts(hip,to,front){
+  const up=hUp(to),N=24,pts=[],wl=[],wr=[];
+  for(let s=0;s<=N;s++){
+    const u=s/N;
+    pts.push([hip[0]+up[0]*T*u,hip[1]+up[1]*T*u,0,u]);
+    if(front){const w=prof(TWFR,u);wl.push(w);wr.push(w);}
+    else{wl.push(prof(TWF,u));wr.push(prof(TWB,u));}
+  }
+  return {pts,wl,wr};
+}
+function cnp(pts,u,frac){
+  let bi=0,bd=1e9;
+  for(let i=0;i<pts.length;i++){const d=Math.abs(pts[i][3]-u);if(d<bd){bd=d;bi=i;}}
+  const p=pts[bi],q=pts[Math.min(bi+1,pts.length-1)],o=pts[Math.max(bi-1,0)];
+  let tx=q[0]-o[0],ty=q[1]-o[1];const tl=Math.hypot(tx,ty)||1;tx/=tl;ty/=tl;
+  return [p[0]+(-ty)*p[2]*frac,p[1]+tx*p[2]*frac];
+}
+function cnpT(tp,u,frac){
+  let bi=0,bd=1e9;
+  for(let i=0;i<tp.pts.length;i++){const d=Math.abs(tp.pts[i][3]-u);if(d<bd){bd=d;bi=i;}}
+  const p=tp.pts[bi],q=tp.pts[Math.min(bi+1,tp.pts.length-1)],o=tp.pts[Math.max(bi-1,0)];
+  let tx=q[0]-o[0],ty=q[1]-o[1];const tl=Math.hypot(tx,ty)||1;tx/=tl;ty/=tl;
+  const w=frac>0?tp.wl[bi]:tp.wr[bi];
+  return [p[0]+(-ty)*w*frac,p[1]+tx*w*frac];
+}
+function cut(ctx,p0,pc,p1,C,w,a){
+  ctx.lineCap="round";
+  ctx.strokeStyle=C.cutHi;ctx.globalAlpha=a*0.85;ctx.lineWidth=w;
+  ctx.beginPath();ctx.moveTo(p0[0],p0[1]-0.22);ctx.quadraticCurveTo(pc[0],pc[1]-0.22,p1[0],p1[1]-0.22);ctx.stroke();
+  ctx.strokeStyle=C.cut;ctx.globalAlpha=a;
+  ctx.beginPath();ctx.moveTo(p0[0],p0[1]);ctx.quadraticCurveTo(pc[0],pc[1],p1[0],p1[1]);ctx.stroke();
+  ctx.globalAlpha=1;
+}
+function edgeAxis(pts,u0,u1,frac){
+  const out=[];const n=pts.length;
+  for(let i=0;i<n;i++){
+    const p=pts[i];
+    if(p[3]<u0||p[3]>u1)continue;
+    const q=pts[Math.min(i+1,n-1)],o=pts[Math.max(i-1,0)];
+    let tx=q[0]-o[0],ty=q[1]-o[1];const tl=Math.hypot(tx,ty)||1;tx/=tl;ty/=tl;
+    out.push([p[0]+(-ty)*p[2]*frac,p[1]+tx*p[2]*frac]);
+  }
+  return out;
+}
+function edgeAxisT(tp,u0,u1,frac){
+  const out=[];const n=tp.pts.length;
+  for(let i=0;i<n;i++){
+    const p=tp.pts[i];
+    if(p[3]<u0||p[3]>u1)continue;
+    const q=tp.pts[Math.min(i+1,n-1)],o=tp.pts[Math.max(i-1,0)];
+    let tx=q[0]-o[0],ty=q[1]-o[1];const tl=Math.hypot(tx,ty)||1;tx/=tl;ty/=tl;
+    const w=frac>0?tp.wl[i]:tp.wr[i];
+    out.push([p[0]+(-ty)*w*frac,p[1]+tx*w*frac]);
+  }
+  return out;
+}
+function pieceFill(ctx,pts,C,st){
+  if(!pts||pts.length<2)return null;
+  const a=pts[0],b=pts[pts.length-1];
+  const g=ctx.createLinearGradient(a[0],a[1],b[0],b[1]);
+  const cs=st===1?C.prim:(st===2?C.sec:C.gPiece);
+  g.addColorStop(0,cs[0]);g.addColorStop(1,cs[1]);
+  outline(ctx,pts);
+  ctx.fillStyle=g;ctx.fill();
+  ctx.strokeStyle=st===1?C.primEdge:(st===2?C.secEdge:C.pieceEdge);
+  ctx.lineWidth=0.22;ctx.stroke();
+  return pts;
+}
+function spindle(ctx,base,u0,u1,frac,wk,C,st){
+  const ax=edgeAxis(base,u0,u1,frac);
+  if(ax.length<2)return null;
+  return pieceFill(ctx,chainPts(ax,wk,14),C,st);
+}
+function spindleT(ctx,tp,u0,u1,frac,wk,C,st){
+  const ax=edgeAxisT(tp,u0,u1,frac);
+  if(ax.length<2)return null;
+  return pieceFill(ctx,chainPts(ax,wk,14),C,st);
+}
+
+/* ---------------- cabeza y pies ---------------- */
+function headDraw(ctx,sh,to,hd,C,front){
+  const up=hUp(to);
+  const base=[sh[0]+up[0]*0.4,sh[1]+up[1]*0.4];
+  const ha=(to+hd)*D2R;
+  ctx.save();
+  ctx.translate(base[0],base[1]);
+  ctx.rotate(ha);
+  ctx.beginPath();
+  if(front){ctx.moveTo(-1.5,1.3);ctx.lineTo(-1.4,-2.05);ctx.lineTo(1.4,-2.05);ctx.lineTo(1.5,1.3);}
+  else{ctx.moveTo(-1.35,1.3);ctx.quadraticCurveTo(-1.55,-0.7,-1.15,-2.1);ctx.lineTo(1.45,-1.95);ctx.quadraticCurveTo(1.3,0.2,1.6,1.45);}
+  ctx.closePath();
+  ctx.fillStyle=C.body;ctx.fill();
+  ctx.translate(0,-4.35);
+  ctx.scale(0.93,0.93);
+  ctx.beginPath();
+  if(front){
+    ctx.moveTo(-2.6,-0.4);
+    ctx.quadraticCurveTo(-2.85,-2.5,-1.0,-3.25);
+    ctx.quadraticCurveTo(0,-3.6,1.0,-3.25);
+    ctx.quadraticCurveTo(2.85,-2.5,2.6,-0.4);
+    ctx.quadraticCurveTo(2.45,1.4,1.55,2.15);
+    ctx.quadraticCurveTo(0.6,2.7,-0.55,2.5);
+    ctx.quadraticCurveTo(-1.95,2.1,-2.35,0.9);
+    ctx.quadraticCurveTo(-2.55,0.25,-2.6,-0.4);
+  }else{
+    ctx.moveTo(-2.35,-0.55);
+    ctx.quadraticCurveTo(-2.6,-2.4,-0.95,-3.2);
+    ctx.quadraticCurveTo(0.7,-3.9,2.1,-2.98);
+    ctx.quadraticCurveTo(2.98,-2.28,2.94,-1.35);
+    ctx.quadraticCurveTo(2.92,-0.86,3.12,-0.54);
+    ctx.quadraticCurveTo(3.32,-0.26,3.02,0.12);
+    ctx.quadraticCurveTo(2.83,0.42,2.77,0.85);
+    ctx.quadraticCurveTo(2.73,1.4,2.2,1.94);
+    ctx.quadraticCurveTo(1.55,2.5,0.5,2.62);
+    ctx.quadraticCurveTo(-0.85,2.64,-1.75,1.96);
+    ctx.quadraticCurveTo(-2.3,1.35,-2.35,-0.55);
+  }
+  ctx.closePath();
+  ctx.fillStyle=C.body;ctx.fill();
+  ctx.strokeStyle=C.outline;ctx.lineWidth=0.26;ctx.stroke();
+  ctx.restore();
+}
+function barefoot(ctx,ak,C,fill,y){
+  y=(y===undefined)?G:y;const ax=ak[0],ay=ak[1];
+  const heel=ax-1.55,toe=ax+3.5;
+  ctx.beginPath();
+  ctx.moveTo(ax-0.55,ay-0.15);
+  ctx.quadraticCurveTo(heel-0.35,y-1.1,heel+0.25,y-0.05);
+  ctx.quadraticCurveTo(heel+0.55,y+0.05,heel+1.15,y);
+  ctx.lineTo(toe-1.0,y);
+  ctx.quadraticCurveTo(toe+0.05,y+0.02,toe-0.12,y-0.6);
+  ctx.quadraticCurveTo(toe-0.62,y-0.9,ax+1.5,y-1.12);
+  ctx.quadraticCurveTo(ax+0.55,y-1.5,ax+0.35,ay+0.4);
+  ctx.quadraticCurveTo(ax+0.12,ay-0.3,ax-0.55,ay-0.15);
+  ctx.closePath();
+  ctx.fillStyle=fill||C.bodyG(ctx);ctx.fill();
+  ctx.strokeStyle=C.outline;ctx.lineWidth=0.28;ctx.stroke();
+}
+function freeFoot(ctx,ak,dir,C,fill){
+  const d=norm(dir);
+  const heel=add(ak,mul(d,-1.35)),toe=add(ak,mul(d,3.7));
+  ctx.lineCap="round";
+  ctx.strokeStyle=C.outline;ctx.lineWidth=2.5;
+  ctx.beginPath();ctx.moveTo(heel[0],heel[1]);ctx.lineTo(toe[0],toe[1]);ctx.stroke();
+  ctx.strokeStyle=fill||C.bodyG(ctx);ctx.lineWidth=1.95;
+  ctx.beginPath();ctx.moveTo(heel[0],heel[1]);ctx.lineTo(toe[0],toe[1]);ctx.stroke();
+}
+function tiptoeFoot(ctx,ak,C,fill,top){
+  top=(top===undefined)?55.3:top;
+  const heel=[ak[0]-1.9,ak[1]-0.2],ball=[ak[0]+1.4,top],toe=[ak[0]+3.2,top];
+  ctx.beginPath();
+  ctx.moveTo(heel[0]-0.3,heel[1]-1.0);
+  ctx.quadraticCurveTo(ak[0]+0.6,ak[1]+0.1,ball[0],ball[1]-1.05);
+  ctx.lineTo(toe[0],toe[1]-0.55);
+  ctx.quadraticCurveTo(toe[0]+0.6,toe[1],toe[0]-0.35,toe[1]);
+  ctx.lineTo(ball[0]-0.1,ball[1]);
+  ctx.lineTo(heel[0]+0.35,heel[1]+0.2);
+  ctx.quadraticCurveTo(heel[0]-0.7,heel[1]+0.1,heel[0]-0.3,heel[1]-1.0);
+  ctx.closePath();
+  ctx.fillStyle=fill||C.bodyG(ctx);ctx.fill();
+  ctx.strokeStyle=C.outline;ctx.lineWidth=0.28;ctx.stroke();
+}
+function frontFoot(ctx,ak,C,fill,y){
+  y=(y===undefined)?G:y;
+  const x=ak[0];
+  ctx.beginPath();
+  ctx.moveTo(x-1.5,ak[1]-0.6);
+  ctx.quadraticCurveTo(x-2.0,y-0.6,x-1.9,y);
+  ctx.lineTo(x+1.9,y);
+  ctx.quadraticCurveTo(x+2.0,y-0.6,x+1.5,ak[1]-0.6);
+  ctx.closePath();
+  ctx.fillStyle=fill||C.bodyG(ctx);ctx.fill();
+  ctx.strokeStyle=C.outline;ctx.lineWidth=0.28;ctx.stroke();
+}
+function drawFoot(ctx,kind,ak,dir,C,fill,front,y){
+  if(kind==='free')freeFoot(ctx,ak,dir,C,fill);
+  else if(kind==='tiptoe')tiptoeFoot(ctx,ak,C,fill,y);
+  else if(front)frontFoot(ctx,ak,C,fill,y);
+  else barefoot(ctx,ak,C,fill,y);
+}
+/* equipo que se agarra con la mano -> puno cerrado; el resto -> mano abierta */
+const GRIPGEAR={plate:1,plate2:1,db:1,db2:1,kb:1,plateheld:1,trapbar:1,landmine:1,
+  cable:1,cable2:1,pulldown:1,pullbar:1,dipbars:1,machinepress:1,machinerow:1,
+  pecdeckm:1,band:1,wheel:1,ropeatt:1,armpad:1,machinelever:1,cablerowm:1,
+  dbmid:1,bbfront:1,dbfront:1,deltpads:1,barback:1,barfront:1,sled:1,
+  legpressm:1,hackm:1};
+function gripsHand(ex){
+  const l=Array.isArray(ex.gear)?ex.gear:(ex.gear?[ex.gear]:[]);
+  for(const g of l)if(GRIPGEAR[g])return true;
+  return false;
+}
+function handDraw(ctx,wr,dir,C,fill,closed,ol){
+  let d=norm(dir);
+  if(!isFinite(d[0])||(d[0]===0&&d[1]===0))d=[0,1];
+  const p=[-d[1],d[0]];
+  ctx.fillStyle=fill||C.bodyG(ctx);
+  ctx.strokeStyle=ol||C.outline;ctx.lineWidth=0.28;
+  if(closed){
+    const c=add(wr,mul(d,0.5));
+    ctx.beginPath();ctx.arc(c[0],c[1],1.44,0,7);ctx.fill();ctx.stroke();
+    ctx.save();ctx.globalAlpha=0.45;
+    ctx.strokeStyle=C.outline;ctx.lineWidth=0.16;ctx.lineCap="round";
+    const a=add(c,mul(p,1.0)),b=add(c,mul(p,-1.0));
+    ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();
+    ctx.restore();
+    return;
+  }
+  const base=add(wr,mul(d,-0.45));
+  const A=add(base,mul(p,1.08)),B=add(base,mul(p,-1.08));
+  const tip=add(wr,mul(d,2.45));
+  const c1=add(add(wr,mul(d,2.05)),mul(p,1.22));
+  const c2=add(add(wr,mul(d,2.05)),mul(p,-1.22));
+  ctx.beginPath();
+  ctx.moveTo(A[0],A[1]);
+  ctx.quadraticCurveTo(c1[0],c1[1],tip[0],tip[1]);
+  ctx.quadraticCurveTo(c2[0],c2[1],B[0],B[1]);
+  ctx.closePath();
+  ctx.fill();ctx.stroke();
+  ctx.save();ctx.globalAlpha=0.4;
+  ctx.strokeStyle=C.outline;ctx.lineWidth=0.14;ctx.lineCap="round";
+  const f1=add(add(wr,mul(d,1.35)),mul(p,0.42)),f2=add(add(wr,mul(d,2.15)),mul(p,0.34));
+  ctx.beginPath();ctx.moveTo(f1[0],f1[1]);ctx.lineTo(f2[0],f2[1]);ctx.stroke();
+  const g1=add(add(wr,mul(d,1.35)),mul(p,-0.42)),g2=add(add(wr,mul(d,2.15)),mul(p,-0.34));
+  ctx.beginPath();ctx.moveTo(g1[0],g1[1]);ctx.lineTo(g2[0],g2[1]);ctx.stroke();
+  ctx.restore();
+}
+function stOf(map,region,zona){
+  if(!zona)return 0;
+  if(map.prim.indexOf(region)>=0)return 1;
+  if(map.sec.indexOf(region)>=0)return 2;
+  return 0;
+}
+
+/* ---------------- figura: vista lateral ---------------- */
+function farLimbs(ctx,ex,C,f){
+  const fill=C.farG(ctx),ol=C.outlineFar;
+  if(f.legF){
+    limb(ctx,[f.hpF,f.legF.j,f.legF.e],LEGW,fill,ol);
+    drawFoot(ctx,ex.footF||ex.foot,f.legF.e,f.ftF,C,fill,f.front,ex.floorF);
+  }
+  if(f.armF){
+    limb(ctx,[f.shF,f.armF.j,f.armF.e],ARMW,fill,ol);
+    handDraw(ctx,f.armF.e,f.hnF,C,fill,gripsHand(ex),ol);
+    ctx.beginPath();ctx.arc(f.shF[0],f.shF[1],2.35,0,7);ctx.fillStyle=fill;ctx.fill();
+    ctx.strokeStyle=ol;ctx.lineWidth=0.26;ctx.stroke();
+  }
+}
+function deltCap(ctx,root,elbow,C,st){
+  const ang=Math.atan2(elbow[1]-root[1],elbow[0]-root[0]);
+  ctx.beginPath();
+  ctx.arc(root[0],root[1],2.5,ang+Math.PI*0.62,ang-Math.PI*0.62);
+  const tip=[root[0]+Math.cos(ang)*3.28,root[1]+Math.sin(ang)*3.28];
+  ctx.quadraticCurveTo(root[0]+Math.cos(ang-0.5)*3.0,root[1]+Math.sin(ang-0.5)*3.0,tip[0],tip[1]);
+  ctx.quadraticCurveTo(root[0]+Math.cos(ang+0.5)*3.0,root[1]+Math.sin(ang+0.5)*3.0,
+    root[0]+Math.cos(ang+Math.PI*0.62)*2.5,root[1]+Math.sin(ang+Math.PI*0.62)*2.5);
+  ctx.closePath();
+  const dc=st===1?C.prim:(st===2?C.sec:C.gPiece);
+  const gD=ctx.createLinearGradient(root[0],root[1]-2.5,root[0],root[1]+3.2);
+  gD.addColorStop(0,dc[0]);gD.addColorStop(1,dc[1]);
+  ctx.fillStyle=gD;ctx.fill();
+  ctx.strokeStyle=st===1?C.primEdge:(st===2?C.secEdge:C.pieceEdge);ctx.lineWidth=0.22;ctx.stroke();
+}
+function armMuscles(ctx,pts,C,M,zona){
+  outline(ctx,pts);ctx.save();ctx.clip();
+  spindle(ctx,pts,0.14,0.47,-0.34,[[0,0.65],[0.4,1.3],[0.8,0.85],[1,0.4]],C,stOf(M,'bi',zona));
+  spindle(ctx,pts,0.10,0.50,0.36,[[0,0.75],[0.35,1.4],[0.8,0.8],[1,0.38]],C,stOf(M,'tri',zona));
+  spindle(ctx,pts,0.53,0.94,-0.28,[[0,0.55],[0.35,1.1],[1,0.38]],C,stOf(M,'forearm',zona));
+  spindle(ctx,pts,0.55,0.9,0.32,[[0,0.5],[0.4,0.95],[1,0.33]],C,stOf(M,'forearm',zona));
+  ctx.restore();
+}
+function drawFigSide(ctx,ex,C,zona,f){
+  const bodyF=C.bodyG(ctx), outl=C.outline, M=ex.muscle;
+  farLimbs(ctx,ex,C,f);
+  const tp=torsoPts(f.hip,f.to,false);
+  outline(ctx,tp.pts,tp.wl,tp.wr);
+  ctx.fillStyle=bodyF;ctx.fill();
+  ctx.strokeStyle=outl;ctx.lineWidth=0.3;ctx.stroke();
+  outline(ctx,tp.pts,tp.wl,tp.wr);
+  ctx.save();ctx.clip();
+  spindleT(ctx,tp,0.16,0.54,-0.52,[[0,0.55],[0.5,0.78],[1,0.42]],C,stOf(M,'lowback',zona));
+  const dA=cnpT(tp,0.85,-0.6),dB=cnpT(tp,0.64,-0.95),dC=cnpT(tp,0.5,-0.45),dD=cnpT(tp,0.58,0.05),dE=cnpT(tp,0.78,0.1);
+  const stLat=stOf(M,'lats',zona);
+  ctx.beginPath();
+  ctx.moveTo(dA[0],dA[1]);
+  ctx.quadraticCurveTo(dB[0],dB[1],dC[0],dC[1]);
+  ctx.quadraticCurveTo((dC[0]+dD[0])/2,(dC[1]+dD[1])/2+0.3,dD[0],dD[1]);
+  ctx.quadraticCurveTo(dE[0],dE[1],dA[0],dA[1]);
+  ctx.closePath();
+  const lc=stLat===1?C.prim:(stLat===2?C.sec:C.gPiece);
+  const gd=ctx.createLinearGradient(dA[0],dA[1],dC[0],dC[1]);
+  gd.addColorStop(0,lc[0]);gd.addColorStop(1,lc[1]);
+  ctx.fillStyle=gd;ctx.fill();
+  ctx.strokeStyle=stLat===1?C.primEdge:(stLat===2?C.secEdge:C.pieceEdge);ctx.lineWidth=0.22;ctx.stroke();
+  spindleT(ctx,tp,0.2,0.57,0.14,[[0,0.95],[0.5,1.2],[1,0.7]],C,stOf(M,'abs',zona));
+  spindleT(ctx,tp,0.2,0.59,0.64,[[0,0.7],[0.5,0.98],[1,0.55]],C,stOf(M,'obli',zona));
+  spindleT(ctx,tp,0.6,0.84,0.55,[[0,0.5],[0.45,1.18],[1,0.42]],C,stOf(M,'chest',zona));
+  spindleT(ctx,tp,0.86,1.0,-0.38,[[0,0.4],[0.5,0.95],[1,0.3]],C,stOf(M,'traps',zona));
+  cut(ctx,cnpT(tp,0.30,0.9),[(cnpT(tp,0.29,0.55)[0]+cnpT(tp,0.30,0.9)[0])/2,cnpT(tp,0.295,0.7)[1]+0.1],cnpT(tp,0.29,0.42),C,0.18,0.4);
+  cut(ctx,cnpT(tp,0.42,0.92),[(cnpT(tp,0.41,0.55)[0]+cnpT(tp,0.42,0.92)[0])/2,cnpT(tp,0.415,0.72)[1]+0.1],cnpT(tp,0.41,0.44),C,0.18,0.4);
+  cut(ctx,cnpT(tp,0.54,0.94),[(cnpT(tp,0.53,0.58)[0]+cnpT(tp,0.54,0.94)[0])/2,cnpT(tp,0.535,0.75)[1]+0.1],cnpT(tp,0.53,0.46),C,0.18,0.4);
+  ctx.restore();
+  const ptsLegN=limb(ctx,[f.hpN,f.legN.j,f.legN.e],LEGW,bodyF,outl);
+  drawFoot(ctx,ex.foot,f.legN.e,f.ftN,C,null,false,ex.floorN);
+  outline(ctx,ptsLegN);
+  ctx.save();ctx.clip();
+  spindle(ctx,ptsLegN,0.05,0.49,-0.36,[[0,1.2],[0.3,2.05],[0.72,1.75],[0.87,1.3],[1,0.6]],C,stOf(M,'quads',zona));
+  spindle(ctx,ptsLegN,0.04,0.505,0.40,[[0,1.4],[0.35,2.0],[0.75,1.4],[1,0.55]],C,stOf(M,'hams',zona));
+  spindle(ctx,ptsLegN,0.535,0.80,0.32,[[0,0.85],[0.3,1.7],[0.65,1.3],[1,0.45]],C,stOf(M,'calf',zona));
+  spindle(ctx,ptsLegN,0.55,0.96,-0.3,[[0,0.65],[0.4,1.0],[1,0.4]],C,stOf(M,'tibia',zona));
+  cut(ctx,cnp(ptsLegN,0.71,0.52),cnp(ptsLegN,0.77,0.55),cnp(ptsLegN,0.83,0.36),C,0.16,0.3);
+  cut(ctx,cnp(ptsLegN,0.40,-0.5),cnp(ptsLegN,0.455,-0.85),cnp(ptsLegN,0.505,-0.3),C,0.18,0.35);
+  ctx.restore();
+  const gluAx=[cnp(ptsLegN,0.12,0.9),cnp(ptsLegN,0.05,0.62)].concat(edgeAxisT(tp,0.0,0.17,-0.68));
+  pieceFill(ctx,chainPts(gluAx,[[0,0.55],[0.35,2.0],[0.6,2.15],[1,0.5]],14),C,stOf(M,'glute',zona));
+  headDraw(ctx,f.sh,f.to,f.hd,C,false);
+  armMuscles(ctx,limb(ctx,[f.shN,f.armN.j,f.armN.e],ARMW,bodyF,outl),C,M,zona);
+  handDraw(ctx,f.armN.e,f.hnN,C,bodyF,gripsHand(ex));
+  deltCap(ctx,f.shN,f.armN.j,C,stOf(M,'delt',zona));
+}
+
+/* ---------------- figura: vista frontal ---------------- */
+function frontLeg(ctx,pts,C,M,zona){
+  outline(ctx,pts);ctx.save();ctx.clip();
+  spindle(ctx,pts,0.05,0.5,-0.22,[[0,1.15],[0.32,1.95],[0.75,1.5],[1,0.55]],C,stOf(M,'quads',zona));
+  spindle(ctx,pts,0.06,0.42,0.62,[[0,0.8],[0.4,1.35],[1,0.45]],C,stOf(M,'adduct',zona));
+  spindle(ctx,pts,0.05,0.4,-0.72,[[0,0.7],[0.4,1.2],[1,0.4]],C,stOf(M,'abduct',zona));
+  spindle(ctx,pts,0.55,0.82,0.3,[[0,0.8],[0.32,1.6],[0.7,1.2],[1,0.45]],C,stOf(M,'calf',zona));
+  spindle(ctx,pts,0.55,0.82,-0.3,[[0,0.75],[0.32,1.5],[0.7,1.1],[1,0.42]],C,stOf(M,'calf',zona));
+  ctx.restore();
+}
+function drawFigFront(ctx,ex,C,zona,f){
+  const bodyF=C.bodyG(ctx), outl=C.outline, M=ex.muscle, far=C.farG(ctx), ofar=C.outlineFar;
+  // ---- lado lejano (detras del torso) ----
+  armMuscles(ctx,limb(ctx,[f.shF,f.armF.j,f.armF.e],ARMW,far,ofar),C,M,zona);
+  handDraw(ctx,f.armF.e,f.hnF,C,far,gripsHand(ex),ofar);
+  deltCap(ctx,f.shF,f.armF.j,C,stOf(M,'delt',zona));
+  const ptsLF=limb(ctx,[f.hpF,f.legF.j,f.legF.e],LEGW,far,ofar);
+  drawFoot(ctx,ex.footF||ex.foot,f.legF.e,f.ftF,C,far,true,ex.floorF);
+  frontLeg(ctx,ptsLF,C,M,zona);
+  const tp=torsoPts(f.hip,f.to,true);
+  outline(ctx,tp.pts,tp.wl,tp.wr);
+  ctx.fillStyle=bodyF;ctx.fill();
+  ctx.strokeStyle=outl;ctx.lineWidth=0.3;ctx.stroke();
+  outline(ctx,tp.pts,tp.wl,tp.wr);
+  ctx.save();ctx.clip();
+  const stL=stOf(M,'lats',zona);
+  spindleT(ctx,tp,0.38,0.76,0.86,[[0,0.5],[0.45,1.25],[1,0.4]],C,stL);
+  spindleT(ctx,tp,0.38,0.76,-0.86,[[0,0.5],[0.45,1.25],[1,0.4]],C,stL);
+  const stO=stOf(M,'obli',zona);
+  spindleT(ctx,tp,0.16,0.5,0.7,[[0,0.55],[0.5,1.05],[1,0.42]],C,stO);
+  spindleT(ctx,tp,0.16,0.5,-0.7,[[0,0.55],[0.5,1.05],[1,0.42]],C,stO);
+  const stA=stOf(M,'abs',zona);
+  spindleT(ctx,tp,0.14,0.58,0.3,[[0,0.7],[0.5,0.95],[1,0.6]],C,stA);
+  spindleT(ctx,tp,0.14,0.58,-0.3,[[0,0.7],[0.5,0.95],[1,0.6]],C,stA);
+  const stC=stOf(M,'chest',zona);
+  spindleT(ctx,tp,0.6,0.87,0.52,[[0,0.6],[0.45,1.5],[1,0.5]],C,stC);
+  spindleT(ctx,tp,0.6,0.87,-0.52,[[0,0.6],[0.45,1.5],[1,0.5]],C,stC);
+  const stT=stOf(M,'traps',zona);
+  spindleT(ctx,tp,0.88,1.0,0.42,[[0,0.45],[0.5,1.0],[1,0.3]],C,stT);
+  spindleT(ctx,tp,0.88,1.0,-0.42,[[0,0.45],[0.5,1.0],[1,0.3]],C,stT);
+  for(const u of [0.30,0.42,0.54]){
+    cut(ctx,cnpT(tp,u,0.62),cnpT(tp,u,0),cnpT(tp,u,-0.62),C,0.17,0.35);
+  }
+  cut(ctx,cnpT(tp,0.58,0.06),cnpT(tp,0.36,0.06),cnpT(tp,0.16,0.06),C,0.15,0.3);
+  ctx.restore();
+  const ptsLN=limb(ctx,[f.hpN,f.legN.j,f.legN.e],LEGW,bodyF,outl);
+  drawFoot(ctx,ex.foot,f.legN.e,f.ftN,C,null,true,ex.floorN);
+  frontLeg(ctx,ptsLN,C,M,zona);
+  const dn=mul(f.up,-1), cro=add(f.hip,mul(dn,0.3));
+  cut(ctx,add(add(cro,mul(f.rt,-2.45)),mul(dn,3.3)),cro,
+          add(add(cro,mul(f.rt,2.45)),mul(dn,3.3)),C,0.26,0.6);
+  headDraw(ctx,f.sh,f.to,f.hd,C,true);
+  armMuscles(ctx,limb(ctx,[f.shN,f.armN.j,f.armN.e],ARMW,bodyF,outl),C,M,zona);
+  handDraw(ctx,f.armN.e,f.hnN,C,bodyF,gripsHand(ex));
+  deltCap(ctx,f.shN,f.armN.j,C,stOf(M,'delt',zona));
+}
+
+/* ===========================================================
+   FORJA — biblioteca de equipo (v7)
+   Cada entrada: {b:fn} se dibuja DETRAS de la figura, {f:fn} DELANTE.
+   fn(ctx, fig, C, ex)   —  ex.gp = parametros opcionales
+   =========================================================== */
+function rr(ctx,x,y,w,h,r){
+  r=Math.min(r,Math.abs(w)/2,Math.abs(h)/2);
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+  ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+  ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);ctx.closePath();
+}
+function padRect(ctx,x,y,w,h,r,C){rr(ctx,x,y,w,h,r);ctx.fillStyle=C.pad;ctx.fill();ctx.strokeStyle=C.padE;ctx.lineWidth=0.28;ctx.stroke();}
+function metalRect(ctx,x,y,w,h,r,C){rr(ctx,x,y,w,h,r);const g=ctx.createLinearGradient(x,y,x,y+h);g.addColorStop(0,C.metalL);g.addColorStop(1,C.metalD);ctx.fillStyle=g;ctx.fill();ctx.strokeStyle=C.metalD;ctx.lineWidth=0.24;ctx.stroke();}
+function padBar(ctx,p0,p1,w,C){ctx.lineCap="round";ctx.strokeStyle=C.padE;ctx.lineWidth=w+0.5;ctx.beginPath();ctx.moveTo(p0[0],p0[1]);ctx.lineTo(p1[0],p1[1]);ctx.stroke();ctx.strokeStyle=C.pad;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(p0[0],p0[1]);ctx.lineTo(p1[0],p1[1]);ctx.stroke();}
+function metalBar(ctx,p0,p1,w,C){ctx.lineCap="round";ctx.strokeStyle=C.metalD;ctx.lineWidth=w+0.35;ctx.beginPath();ctx.moveTo(p0[0],p0[1]);ctx.lineTo(p1[0],p1[1]);ctx.stroke();ctx.strokeStyle=C.metal;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(p0[0],p0[1]);ctx.lineTo(p1[0],p1[1]);ctx.stroke();}
+function cableLine(ctx,p0,p1,C){ctx.lineCap="round";ctx.strokeStyle=C.cable;ctx.lineWidth=0.55;ctx.beginPath();ctx.moveTo(p0[0],p0[1]);ctx.lineTo(p1[0],p1[1]);ctx.stroke();}
+function pulley(ctx,c,C){
+  ctx.beginPath();ctx.arc(c[0],c[1],1.35,0,7);ctx.fillStyle=C.metal;ctx.fill();
+  ctx.strokeStyle=C.metalD;ctx.lineWidth=0.28;ctx.stroke();
+  ctx.beginPath();ctx.arc(c[0],c[1],0.45,0,7);ctx.fillStyle=C.metalD;ctx.fill();
+}
+function drawPlate(ctx,c,r,C){
+  ctx.beginPath();ctx.arc(c[0],c[1],r,0,7);
+  const gp=ctx.createLinearGradient(c[0],c[1]-r,c[0],c[1]+r);
+  gp.addColorStop(0,C.plate[0]);gp.addColorStop(1,C.plate[1]);
+  ctx.fillStyle=gp;ctx.fill();
+  ctx.strokeStyle=C.plateRim;ctx.lineWidth=0.4;ctx.stroke();
+  ctx.beginPath();ctx.arc(c[0],c[1],r*0.58,0,7);
+  ctx.strokeStyle=C.plateRim;ctx.lineWidth=0.26;ctx.stroke();
+  ctx.beginPath();ctx.arc(c[0],c[1],1.0,0,7);ctx.fillStyle=C.collar;ctx.fill();
+  ctx.beginPath();ctx.arc(c[0],c[1],0.5,0,7);ctx.fillStyle=C.barTip;ctx.fill();
+}
+function drawFist(ctx,c,C){ctx.beginPath();ctx.arc(c[0],c[1],1.38,0,7);ctx.fillStyle=C.fist;ctx.fill();ctx.strokeStyle=C.outline;ctx.lineWidth=0.3;ctx.stroke();}
+function drawRoller(ctx,c,C,r){
+  r=r||2.15;
+  ctx.beginPath();ctx.arc(c[0],c[1],r,0,7);ctx.fillStyle=C.rollerE;ctx.fill();
+  ctx.beginPath();ctx.arc(c[0],c[1],r*0.72,0,7);ctx.fillStyle=C.roller;ctx.fill();
+  ctx.strokeStyle=C.metalD;ctx.lineWidth=0.22;ctx.beginPath();ctx.arc(c[0],c[1],r,0,7);ctx.stroke();
+}
+function stackTower(ctx,x,y0,y1,C){
+  metalRect(ctx,x-2.6,y0,5.2,y1-y0,0.5,C);
+  ctx.strokeStyle=C.metalD;ctx.lineWidth=0.2;
+  for(let y=y0+2.0;y<y1-0.6;y+=2.0){ctx.beginPath();ctx.moveTo(x-2.0,y);ctx.lineTo(x+2.0,y);ctx.stroke();}
+}
+function dumbbell(ctx,c,C,vert,r,half){
+  r=r||1.75;half=half||2.4;
+  const a=vert?[c[0],c[1]-half]:[c[0]-half,c[1]];
+  const b=vert?[c[0],c[1]+half]:[c[0]+half,c[1]];
+  ctx.strokeStyle=C.barMetal;ctx.lineWidth=0.9;ctx.lineCap="round";
+  ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();
+  drawPlate(ctx,a,r,C);drawPlate(ctx,b,r,C);
+  drawFist(ctx,c,C);
+}
+function kettle(ctx,c,C){
+  ctx.strokeStyle=C.metalD;ctx.lineWidth=0.7;
+  ctx.beginPath();ctx.arc(c[0],c[1]+0.2,1.5,Math.PI*1.15,Math.PI*1.85);ctx.stroke();
+  ctx.beginPath();ctx.arc(c[0],c[1]+2.6,2.15,0,7);
+  const g=ctx.createLinearGradient(c[0],c[1]+0.5,c[0],c[1]+4.7);
+  g.addColorStop(0,C.plate[0]);g.addColorStop(1,C.plate[1]);
+  ctx.fillStyle=g;ctx.fill();ctx.strokeStyle=C.plateRim;ctx.lineWidth=0.3;ctx.stroke();
+  drawFist(ctx,c,C);
+}
+function torsoAxis(f){const d=norm(sub(f.sh,f.hip));return {d,n:[-d[1],d[0]]};}
+function legsDown(ctx,x0,x1,ytop,C){
+  metalRect(ctx,x0-0.7,ytop,1.5,G-ytop,0.3,C);
+  metalRect(ctx,x1-0.8,ytop,1.5,G-ytop,0.3,C);
+  metalRect(ctx,x0-2.2,G-1.3,4.6,1.5,0.5,C);
+  metalRect(ctx,x1-2.3,G-1.3,4.6,1.5,0.5,C);
+}
+function gp(ex,k,d){return (ex.gp&&ex.gp[k]!==undefined)?ex.gp[k]:d;}
+function nearWrist(f){return f.armN.e;}
+
+/* ---------- bancos ---------- */
+function benchPad(ctx,f,C,ex,back,fwd,off,w){
+  const {d,n}=torsoAxis(f);
+  const b=mul(n,-(off===undefined?3.5:off));
+  const p0=add(add(f.hip,b),mul(d,-(back===undefined?2.5:back)));
+  const p1=add(add(f.sh,b),mul(d,(fwd===undefined?4.5:fwd)));
+  padBar(ctx,p0,p1,w||4.4,C);
+  return {p0,p1};
+}
+const GEARS={
+  /* ===== barras y pesos en la mano ===== */
+  plate:{f:(ctx,f,C,ex)=>{const w=nearWrist(f);drawPlate(ctx,[w[0]+gp(ex,'dx',0.9),w[1]+gp(ex,'dy',-0.15)],gp(ex,'r',3.35),C);drawFist(ctx,w,C);}},
+  plate2:{f:(ctx,f,C,ex)=>{
+    if(f.armF){const w2=f.armF.e;drawPlate(ctx,[w2[0]+gp(ex,'dx',0.9),w2[1]+gp(ex,'dy',-0.15)],gp(ex,'r',3.35),C);drawFist(ctx,w2,C);}
+    const w=nearWrist(f);drawPlate(ctx,[w[0]+gp(ex,'dx',0.9),w[1]+gp(ex,'dy',-0.15)],gp(ex,'r',3.35),C);drawFist(ctx,w,C);}},
+  barback:{b:(ctx,f,C,ex)=>{
+    const c=add(add(f.sh,mul(f.up,gp(ex,'up',1.4))),[gp(ex,'dx',-0.8),0]);
+    metalBar(ctx,[c[0]-5.6,c[1]],[c[0]+5.6,c[1]],1.0,C);
+    drawPlate(ctx,[c[0]-5.3,c[1]],2.5,C);drawPlate(ctx,[c[0]+5.3,c[1]],2.5,C);}},
+  barfront:{f:(ctx,f,C,ex)=>{
+    const c=add(add(f.sh,mul(f.up,gp(ex,'up',0.6))),[gp(ex,'dx',2.4),0]);
+    metalBar(ctx,[c[0]-5.6,c[1]],[c[0]+5.6,c[1]],1.0,C);
+    drawPlate(ctx,[c[0]-5.3,c[1]],2.5,C);drawPlate(ctx,[c[0]+5.3,c[1]],2.5,C);}},
+  db:{f:(ctx,f,C,ex)=>dumbbell(ctx,nearWrist(f),C,gp(ex,'vert',1)?true:false,gp(ex,'r',1.75))},
+  db2:{f:(ctx,f,C,ex)=>{
+    const v=gp(ex,'vert',1)?true:false;
+    if(f.armF)dumbbell(ctx,f.armF.e,C,v,gp(ex,'r',1.75));
+    dumbbell(ctx,nearWrist(f),C,v,gp(ex,'r',1.75));}},
+  kb:{f:(ctx,f,C)=>kettle(ctx,nearWrist(f),C)},
+  fists:{},
+  plateheld:{f:(ctx,f,C,ex)=>{
+    const w=nearWrist(f),c=[w[0]+gp(ex,'dx',1.4),w[1]+gp(ex,'dy',0)];
+    ctx.beginPath();ctx.ellipse(c[0],c[1],gp(ex,'r',1.05),gp(ex,'ry',3.6),0,0,7);
+    const g=ctx.createLinearGradient(c[0]-1,c[1]-3.6,c[0]+1,c[1]+3.6);
+    g.addColorStop(0,C.plate[0]);g.addColorStop(1,C.plate[1]);
+    ctx.fillStyle=g;ctx.fill();ctx.strokeStyle=C.plateRim;ctx.lineWidth=0.32;ctx.stroke();
+    drawFist(ctx,w,C);if(f.armF)drawFist(ctx,f.armF.e,C);}},
+  trapbar:{f:(ctx,f,C)=>{
+    const w=nearWrist(f);
+    metalBar(ctx,[w[0]-3.6,w[1]-0.2],[w[0]+3.6,w[1]-0.2],0.7,C);
+    drawPlate(ctx,[w[0]-3.9,G-3.6],3.4,C);drawPlate(ctx,[w[0]+3.9,G-3.6],3.4,C);
+    metalBar(ctx,[w[0]-3.6,w[1]-0.2],[w[0]-3.9,G-3.6],0.6,C);
+    metalBar(ctx,[w[0]+3.6,w[1]-0.2],[w[0]+3.9,G-3.6],0.6,C);
+    drawFist(ctx,w,C);}},
+  landmine:{f:(ctx,f,C,ex)=>{
+    const w=nearWrist(f),a=[gp(ex,'ax',8),G-1.2];
+    metalBar(ctx,a,[w[0]+1.2,w[1]-0.6],0.8,C);
+    metalRect(ctx,a[0]-2.2,G-2.0,4.4,2.2,0.5,C);
+    drawPlate(ctx,[w[0]+2.4,w[1]-1.0],2.3,C);drawFist(ctx,w,C);}},
+  /* ===== bancos y asientos ===== */
+  benchflat:{b:(ctx,f,C,ex)=>{const b=benchPad(ctx,f,C,ex,gp(ex,'back',2.5),gp(ex,'fwd',4.5),gp(ex,'off',3.5),4.4);
+    legsDown(ctx,b.p0[0],b.p1[0],Math.max(b.p0[1],b.p1[1])+1.6,C);}},
+  benchback:{b:(ctx,f,C,ex)=>{const b=benchPad(ctx,f,C,ex,gp(ex,'back',1.0),gp(ex,'fwd',3.0),gp(ex,'off',3.4),4.2);
+    padRect(ctx,f.hip[0]-6.2,f.hip[1]+2.2,gp(ex,'sw',10.5),3.4,1.2,C);
+    metalRect(ctx,f.hip[0]-2.4,f.hip[1]+5.2,2.2,G-(f.hip[1]+5.2),0.5,C);
+    metalRect(ctx,f.hip[0]-7.0,G-1.4,15.5,1.6,0.6,C);}},
+  seatpad:{b:(ctx,f,C,ex)=>{
+    padRect(ctx,f.hip[0]-gp(ex,'sx',6.6),f.hip[1]+2.0,gp(ex,'sw',10.2),3.4,1.2,C);
+    metalRect(ctx,f.hip[0]-2.6,f.hip[1]+5.2,2.4,G-(f.hip[1]+5.2),0.5,C);
+    metalRect(ctx,f.hip[0]-7.5,G-1.4,17,1.6,0.6,C);}},
+  seatback:{b:(ctx,f,C,ex)=>{
+    padRect(ctx,f.hip[0]-gp(ex,'sx',6.6),f.hip[1]+2.0,gp(ex,'sw',10.2),3.4,1.2,C);
+    padBar(ctx,[f.hip[0]-2.0,f.hip[1]+0.6],[f.sh[0]-2.2,f.sh[1]+0.6],3.6,C);
+    metalRect(ctx,f.hip[0]-2.6,f.hip[1]+5.2,2.4,G-(f.hip[1]+5.2),0.5,C);
+    metalRect(ctx,f.hip[0]-7.5,G-1.4,17,1.6,0.6,C);}},
+  preacher:{b:(ctx,f,C,ex)=>{
+    const w=nearWrist(f);
+    padRect(ctx,f.hip[0]-6.0,f.hip[1]+2.0,10.0,3.4,1.2,C);
+    metalRect(ctx,f.hip[0]-2.6,f.hip[1]+5.4,2.4,G-(f.hip[1]+5.4),0.5,C);
+    metalRect(ctx,f.hip[0]-7.0,G-1.4,17,1.6,0.6,C);
+    padBar(ctx,[f.shN[0]+1.4,f.shN[1]+2.6],[f.armN.j[0]+2.2,f.armN.j[1]+1.4],4.0,C);}},
+  hipbench:{b:(ctx,f,C,ex)=>{
+    const {d,n}=torsoAxis(f);
+    const b=mul(n,-3.6);
+    padBar(ctx,add(add(f.sh,b),mul(d,-3.0)),add(add(f.sh,b),mul(d,3.4)),4.2,C);
+    metalRect(ctx,f.sh[0]-1.0,f.sh[1]+4.2,2.0,G-(f.sh[1]+4.2),0.4,C);}},
+  step:{b:(ctx,f,C,ex)=>{const ax=gp(ex,'x',f.legN.e[0]);metalRect(ctx,ax-3.8,gp(ex,'top',55.3),8.4,G-gp(ex,'top',55.3)+0.6,0.5,C);}},
+  box:{b:(ctx,f,C,ex)=>{const top=gp(ex,'top',48.5),x=gp(ex,'x',f.legN.e[0]);
+    metalRect(ctx,x-5.0,top,11.5,G-top,0.6,C);}},
+  mat:{b:(ctx,f,C,ex)=>{padRect(ctx,gp(ex,'x0',10),G-1.5,gp(ex,'w',44),1.7,0.7,C);}},
+  wall:{b:(ctx,f,C,ex)=>{metalRect(ctx,gp(ex,'x',6)-2.2,gp(ex,'y0',14),2.6,G-gp(ex,'y0',14),0.3,C);}},
+  /* ===== maquinas de pierna ===== */
+  legext:{f:(ctx,f,C)=>{
+    const knee=f.legN.j,ak=f.legN.e;
+    let d=norm(sub(ak,knee));let perp=[d[1],-d[0]];if(perp[0]<0)perp=[-perp[0],-perp[1]];
+    const roller=add(ak,mul(perp,1.7));
+    metalBar(ctx,knee,roller,1.3,C);
+    ctx.beginPath();ctx.arc(knee[0],knee[1],1.0,0,7);ctx.fillStyle=C.metal;ctx.fill();
+    ctx.strokeStyle=C.metalD;ctx.lineWidth=0.25;ctx.stroke();
+    drawRoller(ctx,roller,C);}},
+  legcurlm:{f:(ctx,f,C)=>{
+    const hip=f.hip,knee=f.legN.j,ak=f.legN.e;
+    padRect(ctx,hip[0]+3.4,hip[1]-3.0,Math.max(2,knee[0]-hip[0]-1.0),2.5,0.9,C);
+    metalBar(ctx,[knee[0]-1.0,hip[1]-3.0],[knee[0]-1.0,hip[1]-6.8],0.9,C);
+    let d=norm(sub(ak,knee));let perp=[-d[1],d[0]];if(perp[0]>0)perp=[-perp[0],-perp[1]];
+    const roller=add(ak,mul(perp,1.6));
+    metalBar(ctx,knee,roller,1.2,C);
+    drawRoller(ctx,roller,C);}},
+  proncurl:{f:(ctx,f,C)=>{
+    const knee=f.legN.j,ak=f.legN.e;
+    let d=norm(sub(ak,knee));let perp=[-d[1],d[0]];if(perp[1]>0)perp=[-perp[0],-perp[1]];
+    const roller=add(ak,mul(perp,1.8));
+    metalBar(ctx,knee,roller,1.2,C);drawRoller(ctx,roller,C);}},
+  calfseat:{f:(ctx,f,C)=>{
+    const k=f.legN.j;
+    padRect(ctx,k[0]-3.2,k[1]-4.6,7.0,2.6,0.9,C);
+    metalBar(ctx,[k[0]+0.3,k[1]-4.6],[k[0]+0.3,k[1]-9.0],1.0,C);
+    drawPlate(ctx,[k[0]+0.3,k[1]-10.6],2.6,C);}},
+  legpressm:{b:(ctx,f,C,ex)=>{
+    padRect(ctx,f.hip[0]-2.4,f.hip[1]-1.0,7.0,7.0,1.0,C);
+    const {d,n}=torsoAxis(f);
+    padBar(ctx,add(f.hip,mul(n,-3.4)),add(add(f.sh,mul(n,-3.4)),mul(d,3.2)),4.4,C);
+    metalRect(ctx,f.hip[0]-4.0,G-2.0,26,2.2,0.6,C);},
+    f:(ctx,f,C,ex)=>{
+    const ak=f.legN.e,kn=f.legN.j;let d=norm(sub(ak,kn));
+    const plt=add(ak,mul(d,2.0));
+    ctx.save();ctx.translate(plt[0],plt[1]);ctx.rotate(Math.atan2(d[1],d[0]));
+    metalRect(ctx,-0.9,-6.5,1.8,13,0.4,C);ctx.restore();
+    drawPlate(ctx,add(plt,mul(d,2.6)),3.0,C);}},
+  hackm:{b:(ctx,f,C,ex)=>{
+    const {d,n}=torsoAxis(f);
+    padBar(ctx,add(f.hip,mul(n,-3.6)),add(add(f.sh,mul(n,-3.6)),mul(d,3.0)),4.6,C);
+    metalRect(ctx,gp(ex,'rx',13),10,2.0,G-10,0.4,C);
+    metalRect(ctx,f.hip[0]-9,G-1.6,26,1.8,0.5,C);},
+    f:(ctx,f,C,ex)=>{
+    padBar(ctx,[f.shN[0]-2.0,f.shN[1]-2.6],[f.shN[0]+4.4,f.shN[1]-2.6],3.4,C);}},
+  smith:{b:(ctx,f,C,ex)=>{
+    metalRect(ctx,gp(ex,'x0',15),6,1.6,G-6,0.3,C);
+    metalRect(ctx,gp(ex,'x1',44),6,1.6,G-6,0.3,C);
+    metalRect(ctx,gp(ex,'x0',15)-2.4,G-1.6,7,1.8,0.5,C);
+    metalRect(ctx,gp(ex,'x1',44)-2.4,G-1.6,7,1.8,0.5,C);}},
+  abdm:{b:(ctx,f,C,ex)=>{
+    padRect(ctx,f.hip[0]-5.4,f.hip[1]+2.0,10.8,3.4,1.2,C);
+    padBar(ctx,[f.hip[0],f.hip[1]+0.6],[f.sh[0],f.sh[1]+0.8],3.8,C);
+    metalRect(ctx,f.hip[0]-1.2,f.hip[1]+5.2,2.4,G-(f.hip[1]+5.2),0.5,C);
+    metalRect(ctx,f.hip[0]-8,G-1.4,17,1.6,0.6,C);},
+    f:(ctx,f,C,ex)=>{
+    const a=f.legN.j,b=f.legF.j;
+    if(gp(ex,'inner',0)){
+      padRect(ctx,a[0]-4.0,a[1]-2.2,3.0,5.4,1.0,C);
+      padRect(ctx,b[0]+1.0,b[1]-2.2,3.0,5.4,1.0,C);
+    }else{
+      padRect(ctx,a[0]+1.0,a[1]-2.2,3.0,5.4,1.0,C);
+      padRect(ctx,b[0]-4.0,b[1]-2.2,3.0,5.4,1.0,C);
+    }}},
+  kickbackm:{b:(ctx,f,C,ex)=>{
+    padBar(ctx,[f.sh[0]+2.6,f.sh[1]-1.0],[f.sh[0]+2.6,f.hip[1]+1.0],4.0,C);
+    metalRect(ctx,f.sh[0]+4.0,6,1.8,G-6,0.4,C);
+    metalRect(ctx,f.hip[0]-8,G-1.4,20,1.6,0.6,C);},
+    f:(ctx,f,C,ex)=>{
+    const k=f.legN.j;padRect(ctx,k[0]-1.0,k[1]-3.4,4.6,2.6,0.9,C);}},
+  backextm:{b:(ctx,f,C,ex)=>{
+    padRect(ctx,f.hip[0]-2.6,f.hip[1]+1.6,6.4,3.2,1.1,C);
+    metalRect(ctx,f.hip[0]-1.0,f.hip[1]+4.6,2.2,G-(f.hip[1]+4.6),0.5,C);
+    metalRect(ctx,f.hip[0]-8,G-1.4,20,1.6,0.6,C);
+    const ak=f.legN.e;drawRoller(ctx,[ak[0]-2.0,ak[1]-1.4],C,1.6);drawRoller(ctx,[ak[0]-2.0,ak[1]+2.0],C,1.6);}},
+  glutemach:{b:(ctx,f,C,ex)=>{
+    padBar(ctx,[f.sh[0]-1.4,f.sh[1]-1.2],[f.sh[0]-1.4,f.sh[1]+4.0],4.2,C);
+    metalRect(ctx,f.hip[0]-10,G-1.4,24,1.6,0.6,C);}},
+  /* ===== cables y poleas ===== */
+  cable:{b:(ctx,f,C,ex)=>{
+    const cx=gp(ex,'cx',9),cy=gp(ex,'cy',14),h=gp(ex,'h',1);
+    if(h)stackTower(ctx,cx,gp(ex,'sy',30),G-1.0,C);
+    if(gp(ex,'post',1))metalRect(ctx,cx-3.4,gp(ex,'ty',10),1.6,G-gp(ex,'ty',10),0.3,C);
+    pulley(ctx,[cx,cy],C);},
+    f:(ctx,f,C,ex)=>{
+    const cx=gp(ex,'cx',9),cy=gp(ex,'cy',14);
+    const w=nearWrist(f);
+    cableLine(ctx,[cx,cy],[w[0]+gp(ex,'hx',0),w[1]+gp(ex,'hy',0)],C);
+    if(gp(ex,'grip','bar')==='bar'){
+      metalBar(ctx,[w[0]-0.6,w[1]-2.6],[w[0]-0.6,w[1]+2.6],0.8,C);
+    }else if(gp(ex,'grip','bar')==='rope'){
+      cableLine(ctx,[w[0],w[1]],[w[0]+1.0,w[1]+2.8],C);
+      cableLine(ctx,[w[0],w[1]],[w[0]-0.6,w[1]+2.8],C);
+    }
+    drawFist(ctx,w,C);if(f.armF)drawFist(ctx,f.armF.e,C);}},
+  pulldown:{b:(ctx,f,C,ex)=>{
+    const cx=gp(ex,'cx',30),cy=gp(ex,'cy',9);
+    metalRect(ctx,gp(ex,'px',12)-1.0,cy-1.5,2.0,G-cy,0.3,C);
+    metalBar(ctx,[gp(ex,'px',12),cy-1.0],[cx,cy-1.0],0.9,C);
+    stackTower(ctx,gp(ex,'px',12)+0.2,28,G-1.0,C);
+    pulley(ctx,[cx,cy],C);},
+    f:(ctx,f,C,ex)=>{
+    const cx=gp(ex,'cx',30),cy=gp(ex,'cy',9),w=nearWrist(f);
+    cableLine(ctx,[cx,cy],[w[0],w[1]-0.4],C);
+    const bw=gp(ex,'bw',4.6);
+    metalBar(ctx,[w[0]-bw,w[1]-0.4],[w[0]+bw,w[1]-0.4],0.85,C);
+    drawFist(ctx,w,C);}},
+  pullbar:{b:(ctx,f,C,ex)=>{
+    const w=nearWrist(f),y=gp(ex,'y',w[1]),hw=gp(ex,'hw',11);
+    const h=gp(ex,'floor',0)?(G-y):10;
+    metalBar(ctx,[w[0]-hw,y],[w[0]+hw,y],1.0,C);
+    metalRect(ctx,w[0]-hw-1.5,y,1.6,h,0.3,C);
+    metalRect(ctx,w[0]+hw,y,1.6,h,0.3,C);
+    if(gp(ex,'floor',0)){
+      metalRect(ctx,w[0]-hw-3.0,G-1.4,4.6,1.6,0.5,C);
+      metalRect(ctx,w[0]+hw-1.5,G-1.4,4.6,1.6,0.5,C);
+    }},
+    f:(ctx,f,C,ex)=>{drawFist(ctx,nearWrist(f),C);if(f.armF)drawFist(ctx,f.armF.e,C);}},
+  dipbars:{b:(ctx,f,C,ex)=>{
+    const w=nearWrist(f);
+    metalBar(ctx,[w[0]-5.5,w[1]+0.3],[w[0]+5.0,w[1]+0.3],1.0,C);
+    metalRect(ctx,w[0]-6.6,w[1]+0.3,1.6,G-w[1]-0.3,0.3,C);
+    metalRect(ctx,w[0]-8.6,G-1.4,20,1.6,0.5,C);},
+    f:(ctx,f,C)=>{drawFist(ctx,nearWrist(f),C);}},
+  machinepress:{b:(ctx,f,C,ex)=>{
+    padRect(ctx,f.hip[0]-6.0,f.hip[1]+2.0,10.5,3.4,1.2,C);
+    padBar(ctx,[f.hip[0]-2.2,f.hip[1]+0.4],[f.sh[0]-2.4,f.sh[1]+0.6],3.8,C);
+    metalRect(ctx,f.hip[0]-2.8,f.hip[1]+5.2,2.4,G-(f.hip[1]+5.2),0.5,C);
+    metalRect(ctx,f.hip[0]-8,G-1.4,18,1.6,0.6,C);
+    stackTower(ctx,f.hip[0]-7.6,gp(ex,'sy',30),G-1.6,C);},
+    f:(ctx,f,C,ex)=>{
+    const w=nearWrist(f);
+    metalBar(ctx,[w[0]+0.2,w[1]-2.4],[w[0]+0.2,w[1]+2.4],1.0,C);
+    metalBar(ctx,[w[0]+0.2,w[1]],[w[0]+4.6,w[1]+gp(ex,'ay',3.0)],0.9,C);
+    drawFist(ctx,w,C);}},
+  machinerow:{b:(ctx,f,C,ex)=>{
+    padRect(ctx,f.hip[0]-6.0,f.hip[1]+2.0,10.5,3.4,1.2,C);
+    padBar(ctx,[f.sh[0]+2.8,f.sh[1]-0.6],[f.sh[0]+2.8,f.hip[1]+1.0],3.8,C);
+    metalRect(ctx,f.hip[0]-2.8,f.hip[1]+5.2,2.4,G-(f.hip[1]+5.2),0.5,C);
+    metalRect(ctx,f.hip[0]-8,G-1.4,22,1.6,0.6,C);
+    stackTower(ctx,f.hip[0]+12.5,gp(ex,'sy',28),G-1.6,C);},
+    f:(ctx,f,C,ex)=>{
+    const w=nearWrist(f);
+    metalBar(ctx,[w[0],w[1]],[w[0]+9.5,w[1]],0.8,C);
+    metalBar(ctx,[w[0]-0.4,w[1]-2.2],[w[0]-0.4,w[1]+2.2],0.9,C);
+    drawFist(ctx,w,C);}},
+  pecdeckm:{b:(ctx,f,C,ex)=>{
+    padRect(ctx,f.hip[0]-5.6,f.hip[1]+2.0,11.2,3.4,1.2,C);
+    padBar(ctx,[f.hip[0],f.hip[1]+0.6],[f.sh[0],f.sh[1]+0.8],4.0,C);
+    metalRect(ctx,f.hip[0]-1.2,f.hip[1]+5.2,2.4,G-(f.hip[1]+5.2),0.5,C);
+    metalRect(ctx,f.hip[0]-9,G-1.4,19,1.6,0.6,C);},
+    f:(ctx,f,C,ex)=>{
+    const a=f.armN.e,b=f.armF.e;
+    padRect(ctx,a[0]-0.4,a[1]-3.2,2.6,6.4,1.0,C);
+    padRect(ctx,b[0]-2.2,b[1]-3.2,2.6,6.4,1.0,C);
+    metalBar(ctx,[a[0]+0.9,a[1]-3.2],[a[0]+0.9,f.sh[1]-8],0.9,C);
+    metalBar(ctx,[b[0]-0.9,b[1]-3.2],[b[0]-0.9,f.sh[1]-8],0.9,C);
+    drawFist(ctx,a,C);drawFist(ctx,b,C);}},
+  cable2:{b:(ctx,f,C,ex)=>{
+    const y=gp(ex,'cy',12),x0=gp(ex,'x0',7),x1=gp(ex,'x1',57);
+    metalRect(ctx,x0-1.0,y-2,2.0,G-y+2,0.3,C);
+    metalRect(ctx,x1-1.0,y-2,2.0,G-y+2,0.3,C);
+    pulley(ctx,[x0+0.1,y],C);pulley(ctx,[x1-0.1,y],C);},
+    f:(ctx,f,C,ex)=>{
+    const y=gp(ex,'cy',12),x0=gp(ex,'x0',7),x1=gp(ex,'x1',57);
+    const a=f.armN.e,b=f.armF.e;
+    cableLine(ctx,[x1,y],[a[0],a[1]],C);cableLine(ctx,[x0,y],[b[0],b[1]],C);
+    drawFist(ctx,a,C);drawFist(ctx,b,C);}},
+  band:{f:(ctx,f,C,ex)=>{
+    const a=f.armN.e,b=f.armF.e;
+    ctx.strokeStyle=C.bandC;ctx.lineWidth=0.9;ctx.lineCap="round";
+    ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.quadraticCurveTo((a[0]+b[0])/2,(a[1]+b[1])/2+gp(ex,'sag',1.2),b[0],b[1]);ctx.stroke();
+    drawFist(ctx,a,C);drawFist(ctx,b,C);}},
+  wheel:{f:(ctx,f,C)=>{
+    const w=nearWrist(f);
+    ctx.beginPath();ctx.arc(w[0],w[1]+1.4,2.4,0,7);
+    const g=ctx.createLinearGradient(w[0],w[1]-1,w[0],w[1]+3.8);
+    g.addColorStop(0,C.plate[0]);g.addColorStop(1,C.plate[1]);
+    ctx.fillStyle=g;ctx.fill();ctx.strokeStyle=C.plateRim;ctx.lineWidth=0.35;ctx.stroke();
+    metalBar(ctx,[w[0]-2.4,w[1]+1.4],[w[0]+2.4,w[1]+1.4],0.7,C);
+    drawFist(ctx,w,C);}},
+  sled:{b:(ctx,f,C,ex)=>{
+    const w=nearWrist(f);
+    metalRect(ctx,w[0]+1.0,w[1]-1.0,1.8,G-w[1]+1.0,0.4,C);
+    metalRect(ctx,w[0]-1.5,G-2.2,10,2.4,0.5,C);
+    drawPlate(ctx,[w[0]+2.0,G-8.5],3.4,C);}},
+  deltpads:{f:(ctx,f,C,ex)=>{
+    const a=f.armN.j,b=f.armF.j;
+    padRect(ctx,a[0]-0.6,a[1]-2.4,3.2,5.0,1.0,C);
+    padRect(ctx,b[0]-2.6,b[1]-2.4,3.2,5.0,1.0,C);
+    metalBar(ctx,[a[0]+1.0,a[1]-2.4],[a[0]+1.0,gp(ex,'ty',8)],1.0,C);
+    metalBar(ctx,[b[0]-1.0,b[1]-2.4],[b[0]-1.0,gp(ex,'ty',8)],1.0,C);
+    drawFist(ctx,f.armN.e,C);drawFist(ctx,f.armF.e,C);}},
+  dbmid:{f:(ctx,f,C,ex)=>{
+    const a=nearWrist(f),b=f.armF?f.armF.e:a,c=mid(a,b);
+    dumbbell(ctx,c,C,true,gp(ex,'r',2.0),2.8);
+    drawFist(ctx,a,C);drawFist(ctx,b,C);}},
+  kneeband:{f:(ctx,f,C,ex)=>{
+    const a=f.legN.j,b=f.legF.j;
+    ctx.strokeStyle=C.bandC;ctx.lineWidth=1.4;ctx.lineCap="round";
+    ctx.beginPath();ctx.moveTo(a[0]-1.6,a[1]);ctx.quadraticCurveTo(mid(a,b)[0],mid(a,b)[1]+1.0,b[0]+1.6,b[1]);ctx.stroke();}},
+  beltw:{f:(ctx,f,C,ex)=>{
+    const h=f.hip,y=gp(ex,'wy',G-4.2);
+    padBar(ctx,[h[0]-2.4,h[1]+0.4],[h[0]+2.4,h[1]+0.4],1.6,C);
+    cableLine(ctx,[h[0]+0.4,h[1]+1.2],[h[0]+0.4,y-3.0],C);
+    drawPlate(ctx,[h[0]+0.4,y],3.0,C);}},
+  ankhold:{f:(ctx,f,C,ex)=>{
+    const a=f.legN.e;
+    drawRoller(ctx,[a[0]-0.4,a[1]-2.2],C,1.7);
+    metalRect(ctx,a[0]-3.0,a[1]+1.0,7.0,2.0,0.5,C);}},
+  bbfront:{f:(ctx,f,C,ex)=>{
+    const w=nearWrist(f),w2=f.armF?f.armF.e:w;
+    const y=(w[1]+w2[1])/2,cx=(w[0]+w2[0])/2;
+    metalBar(ctx,[cx-13,y],[cx+13,y],1.0,C);
+    drawPlate(ctx,[cx-12.6,y],gp(ex,'r',3.9),C);drawPlate(ctx,[cx+12.6,y],gp(ex,'r',3.9),C);
+    drawFist(ctx,w,C);drawFist(ctx,w2,C);}},
+  dbfront:{f:(ctx,f,C,ex)=>{
+    const v=gp(ex,'vert',1)?true:false;
+    if(f.armF)dumbbell(ctx,f.armF.e,C,v,gp(ex,'r',1.75));
+    dumbbell(ctx,nearWrist(f),C,v,gp(ex,'r',1.75));}},
+  armpad:{f:(ctx,f,C,ex)=>{
+    const w=nearWrist(f),el=f.armN.j;
+    padRect(ctx,w[0]-0.6,w[1]-1.2,2.8,Math.max(3,el[1]-w[1]+3.0),1.0,C);
+    metalBar(ctx,[w[0]+0.8,w[1]-1.2],[w[0]+0.8,gp(ex,'ty',10)],1.0,C);
+    drawFist(ctx,w,C);}},
+  backplate:{f:(ctx,f,C,ex)=>{
+    const {n}=torsoAxis(f);
+    const c=add(mid(f.hip,f.sh),mul(n,-3.4));
+    ctx.save();ctx.translate(c[0],c[1]);ctx.rotate(gp(ex,'rot',0.5));
+    metalRect(ctx,-3.4,-1.1,6.8,2.2,0.5,C);ctx.restore();}},
+  assist:{b:(ctx,f,C,ex)=>{
+    const k=f.legN.j;
+    padRect(ctx,k[0]-3.6,k[1]+0.6,8.0,2.6,1.0,C);
+    metalRect(ctx,k[0]-1.0,k[1]+3.2,2.0,G-(k[1]+3.2),0.4,C);}},
+  thighpad:{f:(ctx,f,C,ex)=>{
+    const h=f.hip,k=f.legN.j;
+    padRect(ctx,h[0]+3.2,h[1]-3.2,Math.max(3,k[0]-h[0]-1.4),2.6,0.9,C);
+    metalBar(ctx,[k[0]-1.4,h[1]-3.2],[k[0]-1.4,h[1]-7.4],0.9,C);}},
+  benchbox:{b:(ctx,f,C,ex)=>{
+    const by=gp(ex,'by',44),x0=gp(ex,'bx',14),w=gp(ex,'bw',26);
+    padRect(ctx,x0,by,w,3.2,1.2,C);
+    metalRect(ctx,x0+1.2,by+3.2,1.6,G-by-3.2,0.3,C);
+    metalRect(ctx,x0+w-2.8,by+3.2,1.6,G-by-3.2,0.3,C);
+    metalRect(ctx,x0-0.6,G-1.4,5.2,1.6,0.5,C);
+    metalRect(ctx,x0+w-4.6,G-1.4,5.2,1.6,0.5,C);}},
+  footplate:{b:(ctx,f,C,ex)=>{
+    const a=f.legN.e;
+    metalRect(ctx,a[0]+1.6,a[1]-4.0,2.2,9.0,0.4,C);}},
+  cablerowm:{b:(ctx,f,C,ex)=>{
+    padRect(ctx,f.hip[0]-4.6,f.hip[1]+2.0,9.4,2.8,1.0,C);
+    metalRect(ctx,f.hip[0]-8,G-1.6,gp(ex,'rw',44),1.8,0.5,C);
+    const cx=gp(ex,'cx',52),cy=gp(ex,'cy',46);
+    metalRect(ctx,cx+1.0,cy-6,2.0,G-cy+6,0.3,C);
+    pulley(ctx,[cx,cy],C);},
+    f:(ctx,f,C,ex)=>{
+    const cx=gp(ex,'cx',52),cy=gp(ex,'cy',46),w=nearWrist(f);
+    cableLine(ctx,[cx,cy],[w[0],w[1]],C);
+    metalBar(ctx,[w[0]-0.5,w[1]-1.9],[w[0]-0.5,w[1]+1.9],0.9,C);
+    drawFist(ctx,w,C);}},
+  rackposts:{b:(ctx,f,C,ex)=>{
+    const w=nearWrist(f);
+    metalRect(ctx,w[0]-8.4,w[1]-2,1.8,G-w[1]+2,0.3,C);
+    metalRect(ctx,w[0]+6.6,w[1]-2,1.8,G-w[1]+2,0.3,C);}},
+  highbench:{b:(ctx,f,C,ex)=>{
+    const by=gp(ex,'by',41),x0=gp(ex,'bx',12),w=gp(ex,'bw',30);
+    padRect(ctx,x0,by,w,3.4,1.2,C);
+    metalRect(ctx,x0+2,by+3.4,1.8,G-by-3.4,0.3,C);
+    metalRect(ctx,x0+w-3.8,by+3.4,1.8,G-by-3.4,0.3,C);}},
+  machinelever:{f:(ctx,f,C,ex)=>{
+    const w=nearWrist(f),pv=[gp(ex,'px',26),gp(ex,'py',12)];
+    metalBar(ctx,pv,[w[0],w[1]],1.1,C);
+    ctx.beginPath();ctx.arc(pv[0],pv[1],1.3,0,7);ctx.fillStyle=C.metal;ctx.fill();
+    ctx.strokeStyle=C.metalD;ctx.lineWidth=0.26;ctx.stroke();
+    metalBar(ctx,[w[0]-0.4,w[1]-2.2],[w[0]-0.4,w[1]+2.2],0.9,C);
+    drawFist(ctx,w,C);}},
+  ropeatt:{f:(ctx,f,C,ex)=>{
+    const w=nearWrist(f);
+    cableLine(ctx,[w[0],w[1]-0.2],[w[0]+0.9,w[1]+3.0],C);
+    cableLine(ctx,[w[0],w[1]-0.2],[w[0]-0.7,w[1]+3.0],C);
+    drawFist(ctx,w,C);}}
+};
+function drawGear(ctx,ex,f,C,layer){
+  const list=Array.isArray(ex.gear)?ex.gear:(ex.gear?[ex.gear]:[]);
+  for(const g of list){const E=GEARS[g];if(E&&E[layer])E[layer](ctx,f,C,ex);}
+}
+
+/* =========== FORJA — paleta y render =========== */
+function palette(dark,ctx){
+  const bodyG=c=>{
+    const g=c.createLinearGradient(12,6,46,60);
+    if(dark){g.addColorStop(0,"#E6EBF2");g.addColorStop(1,"#A9B4C3");}
+    else{g.addColorStop(0,"#E8EDF3");g.addColorStop(1,"#B3BECC");}
+    return g;
+  };
+  const farG=c=>{
+    const g=c.createLinearGradient(12,6,46,60);
+    if(dark){g.addColorStop(0,"#9AA5B4");g.addColorStop(1,"#6E7887");}
+    else{g.addColorStop(0,"#AFB9C7");g.addColorStop(1,"#8B95A3");}
+    return g;
+  };
+  return dark?{
+    bodyG,farG,body:"#D5DCE5",outline:"rgba(8,12,20,0.45)",outlineFar:"rgba(8,12,20,0.55)",
+    gPiece:["#F0F4F8","#B9C3D0"],pieceEdge:"rgba(30,40,56,0.4)",
+    prim:["#F6604A","#A81D0C"],primLo:["#F5744F","#B83418"],primHi:["#FF3A12","#8A1200"],primEdge:"rgba(110,18,6,0.55)",
+    sec:["#F5A38F","#CE5F49"],secEdge:"rgba(150,52,32,0.45)",
+    cut:"rgba(24,32,46,0.62)",cutHi:"rgba(255,255,255,0.4)",
+    plate:["#565E6A","#3A414C"],plateRim:"#6C7482",collar:"#98A1AC",barTip:"#78818D",fist:"#DEE4EC",barMetal:"#8A93A0",
+    roller:"#7A828F",rollerE:"#3A414C",pad:"#4A515C",padE:"rgba(6,9,14,0.6)",
+    metal:"#79828F",metalL:"#9AA3AF",metalD:"#565E6A",cable:"#A7B0BC",bandC:"#7E8B9C",
+    shadow:"rgba(0,0,0,0.42)",grid:"rgba(170,190,230,0.08)"
+  }:{
+    bodyG,farG,body:"#DFE5EC",outline:"rgba(38,48,64,0.5)",outlineFar:"rgba(38,48,64,0.55)",
+    gPiece:["#F3F6FA","#C0C9D5"],pieceEdge:"rgba(52,64,84,0.38)",
+    prim:["#F55B43","#B32411"],primLo:["#F47B54","#C24220"],primHi:["#EE2E08","#7A0A00"],primEdge:"rgba(130,24,10,0.5)",
+    sec:["#F5A896","#D2604A"],secEdge:"rgba(165,60,38,0.42)",
+    cut:"rgba(48,60,80,0.55)",cutHi:"rgba(255,255,255,0.55)",
+    plate:["#D6DCE4","#AEB7C2"],plateRim:"#8E97A3",collar:"#828B98",barTip:"#6F7885",fist:"#E8EDF3",barMetal:"#8E97A3",
+    roller:"#B7C0CB",rollerE:"#8E97A3",pad:"#565E6A",padE:"rgba(30,38,50,0.55)",
+    metal:"#AEB7C2",metalL:"#CDD4DD",metalD:"#8E97A3",cable:"#7E8794",bandC:"#98A2AE",
+    shadow:"rgba(18,22,30,0.20)",grid:"rgba(100,116,145,0.11)"
+  };
+}
+function renderFrame(ctx,size,ex,dark,zona,showGrid,which){
+  ctx.save();
+  ctx.clearRect(0,0,size,size);
+  const s=size/64;ctx.scale(s,s);
+  const C=palette(dark,ctx);
+  C.prim=mixPair(C.primLo,C.primHi,0.82);
+  if(showGrid!==false){
+    ctx.strokeStyle=C.grid;ctx.lineWidth=0.18;
+    for(let g=8;g<64;g+=8){
+      ctx.beginPath();ctx.moveTo(g,0);ctx.lineTo(g,64);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(0,g);ctx.lineTo(64,g);ctx.stroke();
+    }
+  }
+  ctx.strokeStyle=C.grid;ctx.lineWidth=0.4;
+  ctx.beginPath();ctx.moveTo(4,G);ctx.lineTo(60,G);ctx.stroke();
+  if(ex.shadow){
+    const sc=ex.shadow;
+    const gr=ctx.createRadialGradient(sc[0],G+0.4,0,sc[0],G+0.4,sc[1]);
+    gr.addColorStop(0,C.shadow);gr.addColorStop(1,"rgba(0,0,0,0)");
+    ctx.save();ctx.translate(sc[0],G+0.6);ctx.scale(1,0.16);ctx.translate(-sc[0],-(G+0.6));
+    ctx.beginPath();ctx.arc(sc[0],G+0.6,sc[1],0,7);ctx.fillStyle=gr;ctx.fill();ctx.restore();
+  }
+  const front=ex.view==='front';
+  const f=solve(which?(ex.poseB||ex.pose):ex.pose,front);
+  drawGear(ctx,ex,f,C,'b');
+  if(front)drawFigFront(ctx,ex,C,zona,f);else drawFigSide(ctx,ex,C,zona,f);
+  drawGear(ctx,ex,f,C,'f');
+  ctx.restore();
+}
+
+
+const GROUPS=["Pecho", "Espalda", "Piernas", "Gluteos", "Hombros", "Biceps", "Triceps", "Core"];
+const EX=[
+{"id":"bench","name":"Press de banca","group":"Pecho","view":"side","foot":"plant","muscle":{"prim":["chest"],"sec":["delt","tri"]},"prim":"Pectoral","sec":"Deltoides, Triceps","gear":["benchflat","plate"],"pose":{"px":38,"py":40,"to":-90,"hpN":70,"snN":-12,"hpF":64,"snF":-16,"wrN":[24,26],"ebN":90,"wrF":[22.6,27.4],"ebF":90},"poseB":{"px":38,"py":40,"to":-90,"hpN":70,"snN":-12,"hpF":64,"snF":-16,"wrN":[23,32],"ebN":90,"wrF":[21.8,33.2],"ebF":90},"gp":{"off":4.4,"back":2.6,"fwd":5.0,"r":3.1},"shadow":[30,13]},
+{"id":"incline","name":"Press inclinado con barra","group":"Pecho","view":"side","foot":"plant","muscle":{"prim":["chest","delt"],"sec":["tri"]},"prim":"Pectoral, Deltoides","sec":"Triceps","gear":["benchflat","plate"],"pose":{"px":36,"py":41,"to":-62,"hpN":72,"snN":-14,"hpF":66,"snF":-16,"wrN":[25,20],"ebN":90,"wrF":[23.6,21.4],"ebF":90},"poseB":{"px":36,"py":41,"to":-62,"hpN":72,"snN":-14,"hpF":66,"snF":-16,"wrN":[24,27],"ebN":90,"wrF":[22.8,28.2],"ebF":90},"gp":{"off":4.4,"back":2.0,"fwd":4.5,"r":3.1},"shadow":[32,13]},
+{"id":"dbpress","name":"Press con mancuernas","group":"Pecho","view":"side","foot":"plant","muscle":{"prim":["chest"],"sec":["delt","tri"]},"prim":"Pectoral","sec":"Deltoides, Triceps","gear":["benchflat","db2"],"pose":{"px":38,"py":40,"to":-90,"hpN":70,"snN":-12,"hpF":64,"snF":-16,"wrN":[24.5,25.5],"ebN":90,"wrF":[22.2,27.6],"ebF":90},"poseB":{"px":38,"py":40,"to":-90,"hpN":70,"snN":-12,"hpF":64,"snF":-16,"wrN":[23.5,31.5],"ebN":90,"wrF":[21.4,33],"ebF":90},"gp":{"off":4.4,"back":2.6,"fwd":5.0,"vert":1},"shadow":[30,13]},
+{"id":"machinepress","name":"Press de pecho en maquina","group":"Pecho","view":"side","foot":"plant","muscle":{"prim":["chest"],"sec":["delt","tri"]},"prim":"Pectoral","sec":"Deltoides, Triceps","gear":["machinepress"],"pose":{"px":25,"py":43.5,"to":-6,"hd":6,"wrN":[38,26],"ebN":20,"wrF":[37.0,27.4],"ebF":20,"hpN":88,"snN":4,"hpF":84,"snF":10},"poseB":{"px":25,"py":43.5,"to":-6,"hd":6,"wrN":[30,27],"ebN":20,"wrF":[29.2,28.4],"ebF":20,"hpN":88,"snN":4,"hpF":84,"snF":10},"gp":{"ay":3.0,"sy":30},"shadow":[32,14]},
+{"id":"pecdeck","name":"Contractora (peck deck)","group":"Pecho","view":"side","foot":"plant","muscle":{"prim":["chest"],"sec":["delt"]},"prim":"Pectoral","sec":"Deltoides","gear":["seatback","armpad"],"pose":{"px":27,"py":43.5,"to":-4,"hd":6,"shN":95,"faN":175,"hpN":88,"snN":4,"hpF":84,"snF":10},"poseB":{"px":27,"py":43.5,"to":-4,"hd":6,"shN":70,"faN":155,"hpN":88,"snN":4,"hpF":84,"snF":10},"gp":{"sw":10.2},"shadow":[32,14]},
+{"id":"cablefly","name":"Aperturas en polea","group":"Pecho","view":"front","foot":"plant","muscle":{"prim":["chest"],"sec":["delt"]},"prim":"Pectoral","sec":"Deltoides","gear":["cable2"],"pose":{"px":32,"py":32,"to":0,"shN":95,"faN":95,"shF":-95,"faF":-95,"hpN":4,"snN":4,"hpF":-4,"snF":-4},"poseB":{"px":32,"py":32,"to":0,"shN":70,"faN":-70,"shF":-70,"faF":70,"hpN":4,"snN":4,"hpF":-4,"snF":-4},"gp":{"x0":6,"x1":58,"cy":13},"shadow":[32,11]},
+{"id":"dips","name":"Fondos en paralelas","group":"Pecho","view":"side","foot":"free","muscle":{"prim":["chest","tri"],"sec":["delt"]},"prim":"Pectoral, Triceps","sec":"Deltoides","gear":["dipbars"],"pose":{"px":30,"py":34,"to":25,"hd":-12,"wrN":[36.5,36.5],"ebN":-90,"wrF":[35.5,36.2],"ebF":-90,"hpN":-25,"snN":-55,"hpF":-30,"snF":-60},"poseB":{"px":30,"py":34,"to":25,"hd":-12,"wrN":[36,30],"ebN":-90,"wrF":[34.8,31.0],"ebF":-90,"hpN":-25,"snN":-55,"hpF":-30,"snF":-60}},
+{"id":"pushup","name":"Flexiones","group":"Pecho","view":"side","foot":"tiptoe","muscle":{"prim":["chest"],"sec":["tri","abs"]},"prim":"Pectoral","sec":"Triceps, Abdomen","gear":["fists"],"pose":{"px":32.1,"py":45.7,"to":-63,"hd":30,"wrN":[18,55],"ebN":90,"hnN":0,"wrF":[17.2,54.6],"ebF":90,"hnF":0,"hpN":63,"snN":66,"hpF":59,"snF":68},"poseB":{"px":32.6,"py":47.6,"to":-66,"hd":30,"wrN":[18,55],"ebN":90,"hnN":0,"wrF":[17.2,54.6],"ebF":90,"hnF":0,"hpN":66,"snN":72,"hpF":62,"snF":76},"shadow":[34,14],"floorN":57,"floorF":57},
+{"id":"smithbench","name":"Press de banca en Smith","group":"Pecho","view":"side","foot":"plant","muscle":{"prim":["chest"],"sec":["delt","tri"]},"prim":"Pectoral","sec":"Deltoides, Triceps","gear":["benchflat","smith","plate"],"pose":{"px":38,"py":40,"to":-90,"hpN":70,"snN":-12,"hpF":64,"snF":-16,"wrN":[24,26],"ebN":90,"wrF":[22.6,27.4],"ebF":90},"poseB":{"px":38,"py":40,"to":-90,"hpN":70,"snN":-12,"hpF":64,"snF":-16,"wrN":[23,32],"ebN":90,"wrF":[21.8,33.2],"ebF":90},"gp":{"off":4.4,"back":2.6,"fwd":5.0,"r":3.1,"x0":17,"x1":31},"shadow":[30,13]},
+{"id":"inclinedb","name":"Press inclinado con mancuernas","group":"Pecho","view":"side","foot":"plant","muscle":{"prim":["chest","delt"],"sec":["tri"]},"prim":"Pectoral, Deltoides","sec":"Triceps","gear":["benchflat","db2"],"pose":{"px":36,"py":41,"to":-62,"hpN":72,"snN":-14,"hpF":66,"snF":-16,"wrN":[25.5,20.5],"ebN":90,"wrF":[23.4,22.0],"ebF":90},"poseB":{"px":36,"py":41,"to":-62,"hpN":72,"snN":-14,"hpF":66,"snF":-16,"wrN":[24.5,27.5],"ebN":90,"wrF":[22.6,29],"ebF":90},"gp":{"off":4.4,"back":2.0,"fwd":4.5,"vert":1},"shadow":[32,13]},
+{"id":"dbfly","name":"Aperturas con mancuernas","group":"Pecho","view":"side","foot":"plant","muscle":{"prim":["chest"],"sec":["delt"]},"prim":"Pectoral","sec":"Deltoides","gear":["benchflat","db2"],"pose":{"px":38,"py":40,"to":-90,"hpN":70,"snN":-12,"hpF":64,"snF":-16,"wrN":[25,33],"ebN":90,"wrF":[23.5,34.5],"ebF":90},"poseB":{"px":38,"py":40,"to":-90,"hpN":70,"snN":-12,"hpF":64,"snF":-16,"wrN":[24,28],"ebN":90,"wrF":[22.4,29.2],"ebF":90},"gp":{"off":4.4,"back":2.6,"fwd":5.0,"vert":0},"shadow":[30,13]},
+{"id":"crossover","name":"Cruce de poleas","group":"Pecho","view":"front","foot":"plant","muscle":{"prim":["chest"],"sec":["delt"]},"prim":"Pectoral","sec":"Deltoides","gear":["cable2"],"pose":{"px":32,"py":32,"to":0,"shN":110,"faN":110,"shF":-110,"faF":-110,"hpN":4,"snN":4,"hpF":-4,"snF":-4},"poseB":{"px":32,"py":32,"to":0,"shN":-30,"faN":-58,"shF":30,"faF":58,"hpN":4,"snN":4,"hpF":-4,"snF":-4},"gp":{"x0":6,"x1":58,"cy":11},"shadow":[32,11]},
+{"id":"pullover","name":"Pullover con mancuerna","group":"Pecho","view":"side","foot":"plant","muscle":{"prim":["chest","lats"],"sec":["tri"]},"prim":"Pectoral, Dorsal ancho","sec":"Triceps","gear":["benchflat","db"],"pose":{"px":38,"py":40,"to":-90,"hpN":70,"snN":-12,"hpF":64,"snF":-16,"wrN":[12.5,29],"ebN":180,"wrF":[13.4,30.0],"ebF":180},"poseB":{"px":38,"py":40,"to":-90,"hpN":70,"snN":-12,"hpF":64,"snF":-16,"wrN":[21,26],"ebN":180,"wrF":[21.8,27],"ebF":180},"gp":{"off":4.4,"back":2.6,"fwd":5.0,"vert":0},"shadow":[30,13]},
+{"id":"declinebench","name":"Press declinado","group":"Pecho","view":"side","foot":"free","muscle":{"prim":["chest"],"sec":["tri"]},"prim":"Pectoral","sec":"Triceps","gear":["benchflat","plate"],"pose":{"px":32,"py":42,"to":-115,"wrN":[20,34],"ebN":90,"wrF":[18.8,35.2],"ebF":90,"hpN":100,"snN":70,"hpF":96,"snF":66},"poseB":{"px":32,"py":42,"to":-115,"wrN":[19,42],"ebN":90,"wrF":[17.8,42.8],"ebF":90,"hpN":100,"snN":70,"hpF":96,"snF":66},"gp":{"off":4.4,"back":2.0,"fwd":5.0,"r":3.1},"shadow":[34,14]},
+{"id":"declinedb","name":"Press declinado con mancuernas","group":"Pecho","view":"side","foot":"free","muscle":{"prim":["chest"],"sec":["tri"]},"prim":"Pectoral","sec":"Triceps","gear":["benchflat","db2"],"pose":{"px":32,"py":42,"to":-115,"wrN":[20.5,33.5],"ebN":90,"wrF":[18.6,35.0],"ebF":90,"hpN":100,"snN":70,"hpF":96,"snF":66},"poseB":{"px":32,"py":42,"to":-115,"wrN":[19.5,41.5],"ebN":90,"wrF":[17.6,42.6],"ebF":90,"hpN":100,"snN":70,"hpF":96,"snF":66},"gp":{"off":4.4,"back":2.0,"fwd":5.0,"vert":1},"shadow":[34,14]},
+{"id":"floorpress","name":"Press en el suelo","group":"Pecho","view":"side","foot":"plant","muscle":{"prim":["chest","tri"],"sec":["delt"]},"prim":"Pectoral, Triceps","sec":"Deltoides","gear":["mat","plate"],"pose":{"px":38,"py":53.5,"to":-90,"wrN":[24,40],"ebN":90,"wrF":[22.8,41.0],"ebF":90,"hpN":100,"snN":-75,"hpF":104,"snF":-80},"poseB":{"px":38,"py":53.5,"to":-90,"wrN":[23,48],"ebN":90,"wrF":[21.8,48.8],"ebF":90,"hpN":100,"snN":-75,"hpF":104,"snF":-80},"gp":{"x0":12,"w":42,"r":3.1}},
+{"id":"weightedpushup","name":"Flexion con lastre","group":"Pecho","view":"side","foot":"tiptoe","muscle":{"prim":["chest"],"sec":["tri","abs"]},"prim":"Pectoral","sec":"Triceps, Abdomen","gear":["fists","backplate"],"pose":{"px":32.1,"py":45.7,"to":-63,"hd":30,"wrN":[18,55],"ebN":90,"hnN":0,"wrF":[17.2,54.6],"ebF":90,"hnF":0,"hpN":63,"snN":66,"hpF":59,"snF":68},"poseB":{"px":32.6,"py":47.6,"to":-66,"hd":30,"wrN":[18,55],"ebN":90,"hnN":0,"wrF":[17.2,54.6],"ebF":90,"hnF":0,"hpN":66,"snN":72,"hpF":62,"snF":76},"shadow":[34,14],"floorN":57,"floorF":57},
+{"id":"inclinemachine","name":"Press inclinado en maquina","group":"Pecho","view":"side","foot":"plant","muscle":{"prim":["chest","delt"],"sec":["tri"]},"prim":"Pectoral, Deltoides","sec":"Triceps","gear":["machinepress"],"pose":{"px":26,"py":43.5,"to":-16,"hd":8,"wrN":[34,20],"ebN":40,"wrF":[33.0,21.4],"ebF":40,"hpN":88,"snN":4,"hpF":84,"snF":10},"poseB":{"px":26,"py":43.5,"to":-16,"hd":8,"wrN":[27,25],"ebN":40,"wrF":[26.2,26.2],"ebF":40,"hpN":88,"snN":4,"hpF":84,"snF":10},"gp":{"ay":2.0,"sy":30},"shadow":[32,14]},
+{"id":"lowcablefly","name":"Aperturas en polea baja","group":"Pecho","view":"front","foot":"plant","muscle":{"prim":["chest"],"sec":["delt"]},"prim":"Pectoral","sec":"Deltoides","gear":["cable2"],"pose":{"px":32,"py":32,"to":0,"shN":25,"faN":25,"shF":-25,"faF":-25,"hpN":4,"snN":4,"hpF":-4,"snF":-4},"poseB":{"px":32,"py":32,"to":0,"shN":55,"faN":-45,"shF":-55,"faF":45,"hpN":4,"snN":4,"hpF":-4,"snF":-4},"gp":{"x0":6,"x1":58,"cy":50},"shadow":[32,11]},
+{"id":"pullup","name":"Dominadas","group":"Espalda","view":"side","foot":"free","muscle":{"prim":["lats"],"sec":["bi","forearm","traps"]},"prim":"Dorsal ancho","sec":"Biceps, Antebrazos, Trapecio","gear":["pullbar"],"pose":{"px":30,"py":40,"to":0,"hd":-8,"hpN":-25,"snN":-100,"hpF":-30,"snF":-105,"wrN":[30,7.5],"ebN":90,"wrF":[28.8,8.2],"ebF":90},"poseB":{"px":30,"py":34,"to":0,"hd":-8,"hpN":-25,"snN":-100,"hpF":-30,"snF":-105,"wrN":[30,7.5],"ebN":90,"wrF":[28.8,8.2],"ebF":90}},
+{"id":"assistpullup","name":"Dominadas asistidas","group":"Espalda","view":"side","foot":"free","muscle":{"prim":["lats"],"sec":["bi","forearm"]},"prim":"Dorsal ancho","sec":"Biceps, Antebrazos","gear":["pullbar","assist"],"pose":{"px":30,"py":40,"to":0,"hd":-8,"hpN":-25,"snN":-100,"hpF":-30,"snF":-105,"wrN":[30,7.5],"ebN":90,"wrF":[28.8,8.2],"ebF":90},"poseB":{"px":30,"py":34,"to":0,"hd":-8,"hpN":-25,"snN":-100,"hpF":-30,"snF":-105,"wrN":[30,7.5],"ebN":90,"wrF":[28.8,8.2],"ebF":90}},
+{"id":"chinup","name":"Dominadas supinas","group":"Espalda","view":"side","foot":"free","muscle":{"prim":["lats","bi"],"sec":["forearm"]},"prim":"Dorsal ancho, Biceps","sec":"Antebrazos","gear":["pullbar"],"pose":{"px":30,"py":40,"to":0,"hd":-8,"hpN":-25,"snN":-100,"hpF":-30,"snF":-105,"wrN":[30,7.5],"ebN":90,"wrF":[28.8,8.2],"ebF":90},"poseB":{"px":30,"py":34,"to":0,"hd":-8,"hpN":-25,"snN":-100,"hpF":-30,"snF":-105,"wrN":[30,7.5],"ebN":90,"wrF":[28.8,8.2],"ebF":90}},
+{"id":"bbrow","name":"Remo con barra","group":"Espalda","view":"side","foot":"plant","muscle":{"prim":["lats"],"sec":["bi","lowback","traps"]},"prim":"Dorsal ancho","sec":"Biceps, Zona lumbar, Trapecio","gear":["plate"],"pose":{"px":24,"py":34,"to":62,"hd":-30,"wrN":[38.5,43.5],"ebN":-90,"wrF":[37.6,43.0],"ebF":-90,"akN":[27,53.8],"kbN":90,"akF":[25.6,54.2],"kbF":90},"poseB":{"px":24,"py":34,"to":62,"hd":-30,"wrN":[36,36],"ebN":-90,"wrF":[35.0,37.0],"ebF":-90,"akN":[27,53.8],"kbN":90,"akF":[25.6,54.2],"kbF":90},"gp":{"r":3.6,"dy":0.4},"shadow":[29,13]},
+{"id":"tbarrow","name":"Remo en T","group":"Espalda","view":"side","foot":"plant","muscle":{"prim":["lats"],"sec":["bi","traps","lowback"]},"prim":"Dorsal ancho","sec":"Biceps, Trapecio, Zona lumbar","gear":["landmine"],"pose":{"px":24,"py":34,"to":60,"hd":-28,"wrN":[38.3,43],"ebN":-90,"wrF":[37.4,42.5],"ebF":-90,"akN":[27,53.8],"kbN":90,"akF":[25.6,54.2],"kbF":90},"poseB":{"px":24,"py":34,"to":60,"hd":-28,"wrN":[36,37],"ebN":-90,"wrF":[35.0,38.0],"ebF":-90,"akN":[27,53.8],"kbN":90,"akF":[25.6,54.2],"kbF":90},"gp":{"ax":7},"shadow":[29,13]},
+{"id":"latpulldown","name":"Jalon al pecho","group":"Espalda","view":"side","foot":"plant","muscle":{"prim":["lats"],"sec":["bi","forearm"]},"prim":"Dorsal ancho","sec":"Biceps, Antebrazos","gear":["seatpad","thighpad","pulldown"],"pose":{"hpN":88,"snN":4,"hpF":84,"snF":10,"px":27,"py":43.5,"to":-8,"hd":6,"shN":155,"faN":175,"shF":160,"faF":180},"poseB":{"hpN":88,"snN":4,"hpF":84,"snF":10,"px":27,"py":43.5,"to":-8,"hd":6,"shN":100,"faN":175,"shF":105,"faF":180},"gp":{"cx":30,"cy":8,"px":13,"bw":5.2},"shadow":[33,14]},
+{"id":"closegrippulldown","name":"Jalon agarre cerrado","group":"Espalda","view":"side","foot":"plant","muscle":{"prim":["lats"],"sec":["bi"]},"prim":"Dorsal ancho","sec":"Biceps","gear":["seatpad","thighpad","pulldown"],"pose":{"hpN":88,"snN":4,"hpF":84,"snF":10,"px":27,"py":43.5,"to":-8,"hd":6,"shN":160,"faN":182,"shF":165,"faF":187},"poseB":{"hpN":88,"snN":4,"hpF":84,"snF":10,"px":27,"py":43.5,"to":-8,"hd":6,"shN":105,"faN":180,"shF":110,"faF":185},"gp":{"cx":30,"cy":8,"px":13,"bw":2.6},"shadow":[33,14]},
+{"id":"cablerow","name":"Remo sentado en polea","group":"Espalda","view":"side","foot":"free","muscle":{"prim":["lats"],"sec":["bi","traps","lowback"]},"prim":"Dorsal ancho","sec":"Biceps, Trapecio, Zona lumbar","gear":["cablerowm","footplate"],"pose":{"px":22,"py":46,"to":-10,"hd":6,"wrN":[32.5,41],"ebN":-30,"wrF":[31.6,41.8],"ebF":-30,"akN":[40,50],"kbN":180,"akF":[40,51.6],"kbF":180},"poseB":{"px":22,"py":46,"to":-10,"hd":6,"wrN":[28,40],"ebN":-30,"wrF":[27.0,41.0],"ebF":-30,"akN":[40,50],"kbN":180,"akF":[40,51.6],"kbF":180},"gp":{"cx":52,"cy":46,"rw":44},"shadow":[30,14]},
+{"id":"machinerow","name":"Remo en maquina","group":"Espalda","view":"side","foot":"plant","muscle":{"prim":["lats"],"sec":["bi","traps"]},"prim":"Dorsal ancho","sec":"Biceps, Trapecio","gear":["machinerow"],"pose":{"hpN":88,"snN":4,"hpF":84,"snF":10,"px":26,"py":43.5,"to":-4,"hd":4,"wrN":[40,28],"ebN":-60,"wrF":[39.2,29],"ebF":-60},"poseB":{"hpN":88,"snN":4,"hpF":84,"snF":10,"px":26,"py":43.5,"to":-4,"hd":4,"wrN":[33,29],"ebN":-60,"wrF":[32.2,30.2],"ebF":-60},"gp":{"sy":28},"shadow":[33,14]},
+{"id":"chestrow","name":"Remo con apoyo en pecho","group":"Espalda","view":"side","foot":"plant","muscle":{"prim":["lats","traps"],"sec":["bi"]},"prim":"Dorsal ancho, Trapecio","sec":"Biceps","gear":["benchflat","plate"],"pose":{"px":28,"py":40,"to":52,"hd":-22,"wrN":[43,45],"ebN":-70,"wrF":[42,45.8],"ebF":-70,"akN":[30,53.8],"kbN":90,"akF":[28.6,54.2],"kbF":90},"poseB":{"px":28,"py":40,"to":52,"hd":-22,"wrN":[40,43],"ebN":-70,"wrF":[39.0,43.8],"ebF":-70,"akN":[30,53.8],"kbN":90,"akF":[28.6,54.2],"kbF":90},"gp":{"off":-4.2,"back":1.0,"fwd":3.0,"r":3.1},"shadow":[31,13]},
+{"id":"dbrow","name":"Remo con mancuerna","group":"Espalda","view":"side","foot":"free","muscle":{"prim":["lats"],"sec":["bi","traps"]},"prim":"Dorsal ancho","sec":"Biceps, Trapecio","gear":["benchbox","db"],"pose":{"px":26,"py":38,"to":55,"hd":-24,"wrN":[39.8,45.5],"ebN":-90,"wrF":[44,44],"ebF":90,"akN":[24,53.8],"kbN":90,"hpF":70,"snF":-100},"poseB":{"px":26,"py":38,"to":55,"hd":-24,"wrN":[38,38],"ebN":-90,"wrF":[44,44],"ebF":90,"akN":[24,53.8],"kbN":90,"hpF":70,"snF":-100},"gp":{"by":44,"bx":24,"bw":22,"vert":0},"footF":"free","shadow":[27,12]},
+{"id":"deadlift","name":"Peso muerto","group":"Espalda","view":"side","foot":"plant","muscle":{"prim":["lowback","glute"],"sec":["hams","lats","traps","forearm"]},"prim":"Zona lumbar, Gluteos","sec":"Isquiotibiales, Dorsal ancho, Trapecio, Antebrazos","gear":["plate"],"pose":{"px":24,"py":42,"to":62,"hd":-30,"wrN":[38.6,51],"ebN":90,"wrF":[37.6,51.6],"ebF":90,"akN":[29,53.8],"kbN":90,"akF":[27.6,54.2],"kbF":90},"poseB":{"px":27,"py":33,"to":8,"hd":-4,"wrN":[29.4,34.3],"ebN":90,"wrF":[28.7,33.9],"ebF":90,"akN":[30,53.8],"kbN":90,"akF":[28.6,54.2],"kbF":90},"gp":{"r":4.2,"dy":0.6},"shadow":[32,13]},
+{"id":"rackpull","name":"Peso muerto desde rack","group":"Espalda","view":"side","foot":"plant","muscle":{"prim":["traps","lowback"],"sec":["glute","lats","forearm"]},"prim":"Trapecio, Zona lumbar","sec":"Gluteos, Dorsal ancho, Antebrazos","gear":["rackposts","plate"],"pose":{"px":24,"py":40,"to":52,"hd":-24,"wrN":[37.2,47],"ebN":90,"wrF":[36.2,46.6],"ebF":90,"akN":[29,53.8],"kbN":90,"akF":[27.6,54.2],"kbF":90},"poseB":{"px":27,"py":33,"to":8,"hd":-4,"wrN":[29.4,34.3],"ebN":90,"wrF":[28.7,33.9],"ebF":90,"akN":[30,53.8],"kbN":90,"akF":[28.6,54.2],"kbF":90},"gp":{"r":4.0,"dy":0.4},"shadow":[32,13]},
+{"id":"trapbardeadlift","name":"Peso muerto con barra hexagonal","group":"Espalda","view":"side","foot":"plant","muscle":{"prim":["glute","quads"],"sec":["lowback","traps","forearm"]},"prim":"Gluteos, Cuadriceps","sec":"Zona lumbar, Trapecio, Antebrazos","gear":["trapbar"],"pose":{"px":24,"py":42,"to":56,"hd":-26,"wrN":[36.5,50],"ebN":90,"wrF":[35.6,49.6],"ebF":90,"akN":[29,53.8],"kbN":90,"akF":[27.6,54.2],"kbF":90},"poseB":{"px":27,"py":33,"to":8,"hd":-4,"wrN":[29.4,34.3],"ebN":90,"wrF":[28.7,33.9],"ebF":90,"akN":[30,53.8],"kbN":90,"akF":[28.6,54.2],"kbF":90},"shadow":[32,13]},
+{"id":"backext","name":"Hiperextensiones","group":"Espalda","view":"side","foot":"plant","muscle":{"prim":["lowback"],"sec":["glute","hams"]},"prim":"Zona lumbar","sec":"Gluteos, Isquiotibiales","gear":["backextm"],"pose":{"px":30,"py":34,"to":110,"hd":-30,"wrN":[48,44],"ebN":0,"wrF":[47.2,44.8],"ebF":0,"hpN":-14,"snN":-14,"hpF":-18,"snF":-18},"poseB":{"px":30,"py":34,"to":50,"hd":-18,"wrN":[46,30],"ebN":0,"wrF":[45.2,31.0],"ebF":0,"hpN":-14,"snN":-14,"hpF":-18,"snF":-18},"shadow":[28,12]},
+{"id":"straightarm","name":"Jalon con brazos rectos","group":"Espalda","view":"side","foot":"plant","muscle":{"prim":["lats"],"sec":["tri","abs"]},"prim":"Dorsal ancho","sec":"Triceps, Abdomen","gear":["pulldown"],"pose":{"px":28,"py":33,"to":18,"hd":-10,"shN":80,"faN":80,"shF":84,"faF":84,"akN":[29,53.8],"kbN":90,"akF":[27.6,54.2],"kbF":90},"poseB":{"px":28,"py":33,"to":18,"hd":-10,"shN":40,"faN":40,"shF":44,"faF":44,"akN":[29,53.8],"kbN":90,"akF":[27.6,54.2],"kbF":90},"gp":{"cx":46,"cy":9,"px":54,"bw":4.0},"shadow":[30,12]},
+{"id":"invrow","name":"Remo invertido","group":"Espalda","view":"side","foot":"plant","muscle":{"prim":["lats"],"sec":["bi","abs"]},"prim":"Dorsal ancho","sec":"Biceps, Abdomen","gear":["pullbar"],"pose":{"px":34,"py":46,"to":-78,"hd":14,"wrN":[26,28.4],"ebN":-20,"wrF":[25,29.4],"ebF":-20,"akN":[52,54],"kbN":-90,"akF":[50.6,54.4],"kbF":-90},"poseB":{"px":34,"py":44,"to":-70,"hd":14,"wrN":[26,28.4],"ebN":-20,"wrF":[25,29.4],"ebF":-20,"akN":[52,54],"kbN":-90,"akF":[50.6,54.4],"kbF":-90},"gp":{"floor":1,"hw":12},"shadow":[35,14]},
+{"id":"pendlayrow","name":"Remo Pendlay","group":"Espalda","view":"side","foot":"plant","muscle":{"prim":["lats"],"sec":["bi","traps","lowback"]},"prim":"Dorsal ancho","sec":"Biceps, Trapecio, Zona lumbar","gear":["plate"],"pose":{"px":24,"py":34,"to":80,"hd":-40,"wrN":[39,47],"ebN":-90,"wrF":[38.2,47.4],"ebF":-90,"akN":[27,53.8],"kbN":90,"akF":[25.6,54.2],"kbF":90},"poseB":{"px":24,"py":34,"to":80,"hd":-40,"wrN":[38,46],"ebN":-90,"wrF":[37.0,47.0],"ebF":-90,"akN":[27,53.8],"kbN":90,"akF":[25.6,54.2],"kbF":90},"gp":{"r":4.2,"dy":3.0},"shadow":[30,13]},
+{"id":"sealrow","name":"Remo Seal","group":"Espalda","view":"side","foot":"free","muscle":{"prim":["lats"],"sec":["bi","traps"]},"prim":"Dorsal ancho","sec":"Biceps, Trapecio","gear":["highbench","plate"],"pose":{"px":30,"py":36,"to":92,"hd":-6,"wrN":[39,52],"ebN":-90,"wrF":[38,51.2],"ebF":-90,"hpN":-88,"snN":-88,"hpF":-92,"snF":-92},"poseB":{"px":30,"py":36,"to":92,"hd":-6,"wrN":[38,46],"ebN":-90,"wrF":[37,45],"ebF":-90,"hpN":-88,"snN":-88,"hpF":-92,"snF":-92},"gp":{"by":39,"bx":8,"bw":44,"r":3.1,"dy":0.0},"footF":"free","shadow":[30,14]},
+{"id":"meadowsrow","name":"Remo Meadows","group":"Espalda","view":"side","foot":"plant","muscle":{"prim":["lats"],"sec":["bi","traps"]},"prim":"Dorsal ancho","sec":"Biceps, Trapecio","gear":["landmine"],"pose":{"px":25,"py":34,"to":70,"hd":-40,"wrN":[38,45],"ebN":-90,"wrF":[28.5,39.5],"ebF":40,"akN":[28,53.8],"kbN":90,"akF":[26.6,54.2],"kbF":90},"poseB":{"px":25,"py":34,"to":70,"hd":-40,"wrN":[37,42],"ebN":-90,"wrF":[28.5,39.5],"ebF":40,"akN":[28,53.8],"kbN":90,"akF":[26.6,54.2],"kbF":90},"gp":{"ax":8},"shadow":[30,13]},
+{"id":"machinepullover","name":"Pullover en maquina","group":"Espalda","view":"side","foot":"plant","muscle":{"prim":["lats"],"sec":["tri","abs"]},"prim":"Dorsal ancho","sec":"Triceps, Abdomen","gear":["seatback","machinelever"],"pose":{"hpN":88,"snN":4,"hpF":84,"snF":10,"px":26,"py":43.5,"to":-6,"hd":6,"shN":150,"faN":140,"shF":155,"faF":145},"poseB":{"hpN":88,"snN":4,"hpF":84,"snF":10,"px":26,"py":43.5,"to":-6,"hd":6,"shN":90,"faN":70,"shF":95,"faF":75},"gp":{"px":26,"py":12},"shadow":[33,14]},
+{"id":"renegaderow","name":"Remo renegado","group":"Espalda","view":"side","foot":"tiptoe","muscle":{"prim":["lats"],"sec":["abs","bi","delt"]},"prim":"Dorsal ancho","sec":"Abdomen, Biceps, Deltoides","gear":["db2"],"pose":{"px":32,"py":44,"to":-60,"hd":28,"wrN":[17,52],"ebN":90,"wrF":[16.0,52.6],"ebF":90,"hpN":59,"snN":65,"hpF":55,"snF":61},"poseB":{"px":32,"py":44,"to":-60,"hd":28,"wrN":[17,52],"ebN":90,"wrF":[22,44],"ebF":-90,"hpN":59,"snN":65,"hpF":55,"snF":61},"gp":{"vert":0},"shadow":[34,14],"floorN":57,"floorF":57},
+{"id":"squat","name":"Sentadilla","group":"Piernas","view":"side","foot":"plant","muscle":{"prim":["quads"],"sec":["glute","lowback","hams"]},"prim":"Cuadriceps","sec":"Gluteos, Zona lumbar, Isquiotibiales","gear":["barback"],"pose":{"px":30,"py":33,"to":10,"hd":-18,"akN":[31,53.8],"kbN":90,"akF":[29.6,54.2],"kbF":90,"shN":-18,"faN":165,"shF":-22,"faF":161},"poseB":{"px":28,"py":43,"to":30,"hd":-18,"akN":[32,53.6],"kbN":90,"akF":[30.4,54.0],"kbF":90,"shN":-18,"faN":165,"shF":-22,"faF":161},"shadow":[31,11]},
+{"id":"frontsquat","name":"Sentadilla frontal","group":"Piernas","view":"side","foot":"plant","muscle":{"prim":["quads"],"sec":["glute","abs"]},"prim":"Cuadriceps","sec":"Gluteos, Abdomen","gear":["barfront"],"pose":{"px":30,"py":33,"to":6,"hd":-8,"akN":[31,53.8],"kbN":90,"akF":[29.6,54.2],"kbF":90,"wrN":[37.5,16],"ebN":90,"wrF":[36.6,17],"ebF":90},"poseB":{"px":28,"py":43,"to":16,"hd":-8,"akN":[32,53.6],"kbN":90,"akF":[30.4,54.0],"kbF":90,"wrN":[35.5,26],"ebN":90,"wrF":[34.6,27.0],"ebF":90},"gp":{"dx":2.2,"up":0.4},"shadow":[31,11]},
+{"id":"smithsquat","name":"Sentadilla en Smith","group":"Piernas","view":"side","foot":"plant","muscle":{"prim":["quads"],"sec":["glute"]},"prim":"Cuadriceps","sec":"Gluteos","gear":["smith","barback"],"pose":{"px":30,"py":33,"to":8,"hd":-12,"akN":[31,53.8],"kbN":90,"akF":[29.6,54.2],"kbF":90,"shN":-18,"faN":165,"shF":-22,"faF":161},"poseB":{"px":28,"py":43,"to":22,"hd":-12,"akN":[32,53.6],"kbN":90,"akF":[30.4,54.0],"kbF":90,"shN":-18,"faN":165,"shF":-22,"faF":161},"gp":{"x0":21,"x1":43},"shadow":[31,11]},
+{"id":"boxsquat","name":"Sentadilla al cajon","group":"Piernas","view":"side","foot":"plant","muscle":{"prim":["quads","glute"],"sec":["hams"]},"prim":"Cuadriceps, Gluteos","sec":"Isquiotibiales","gear":["box","barback"],"pose":{"px":30,"py":33,"to":10,"hd":-18,"akN":[31,53.8],"kbN":90,"akF":[29.6,54.2],"kbF":90,"shN":-18,"faN":165,"shF":-22,"faF":161},"poseB":{"px":28,"py":45,"to":32,"hd":-18,"akN":[33,53.8],"kbN":90,"akF":[31.4,54.2],"kbF":90,"shN":-18,"faN":165,"shF":-22,"faF":161},"gp":{"top":48.5,"x":23},"shadow":[31,11]},
+{"id":"jumpsquat","name":"Salto en sentadilla","group":"Piernas","view":"side","foot":"free","muscle":{"prim":["quads"],"sec":["glute","calf"]},"prim":"Cuadriceps","sec":"Gluteos, Gemelos","gear":["fists"],"pose":{"px":30,"py":42,"to":20,"hd":-8,"hpN":20,"snN":-45,"hpF":16,"snF":-49,"shN":-40,"faN":-30,"shF":-36,"faF":-26,"akN":[32,53.8],"kbN":90,"akF":[30.6,54.2],"kbF":90},"poseB":{"px":30,"py":34,"to":18,"hd":-8,"hpN":20,"snN":-45,"hpF":16,"snF":-49,"shN":120,"faN":130,"shF":124,"faF":134},"footF":"free","shadow":[30,8]},
+{"id":"legpress","name":"Prensa de piernas","group":"Piernas","view":"side","foot":"free","muscle":{"prim":["quads"],"sec":["glute","hams"]},"prim":"Cuadriceps","sec":"Gluteos, Isquiotibiales","gear":["legpressm"],"pose":{"px":26,"py":46,"to":-75,"hd":10,"akN":[34,36],"kbN":180,"akF":[32.6,37.2],"kbF":180,"shN":60,"faN":30,"shF":64,"faF":34},"poseB":{"px":26,"py":46,"to":-75,"hd":10,"akN":[40,32],"kbN":180,"akF":[38.6,33.2],"kbF":180,"shN":60,"faN":30,"shF":64,"faF":34},"footF":"free","shadow":[28,14]},
+{"id":"presscalf","name":"Elevacion de talon en prensa","group":"Piernas","view":"side","foot":"free","muscle":{"prim":["calf"],"sec":[]},"prim":"Gemelos","sec":"-","gear":["legpressm"],"pose":{"px":26,"py":46,"to":-75,"hd":10,"akN":[41,31],"kbN":180,"ftN":20,"akF":[39.6,32.2],"kbF":180,"ftF":20,"shN":60,"faN":30,"shF":64,"faF":34},"poseB":{"px":26,"py":46,"to":-75,"hd":10,"akN":[41,31],"kbN":180,"ftN":-40,"akF":[39.6,32.2],"kbF":180,"ftF":-40,"shN":60,"faN":30,"shF":64,"faF":34},"footF":"free","shadow":[28,14]},
+{"id":"hacksquat","name":"Sentadilla hack","group":"Piernas","view":"side","foot":"plant","muscle":{"prim":["quads"],"sec":["glute"]},"prim":"Cuadriceps","sec":"Gluteos","gear":["hackm"],"pose":{"px":26,"py":36,"to":-16,"hd":8,"akN":[32,53.8],"kbN":90,"akF":[30.6,54.2],"kbF":90,"shN":20,"faN":60,"shF":24,"faF":64},"poseB":{"px":26,"py":44,"to":-24,"hd":8,"akN":[36,53.8],"kbN":90,"akF":[34.6,54.2],"kbF":90,"shN":20,"faN":60,"shF":24,"faF":64},"gp":{"rx":13},"shadow":[32,12]},
+{"id":"bulgarian","name":"Sentadilla bulgara","group":"Piernas","view":"side","foot":"plant","muscle":{"prim":["quads","glute"],"sec":["hams"]},"prim":"Cuadriceps, Gluteos","sec":"Isquiotibiales","gear":["benchbox","db2"],"pose":{"px":28,"py":34,"to":12,"hd":-6,"akN":[33,53.8],"kbN":90,"akF":[13.5,43.6],"kbF":-90,"shN":4,"faN":6,"shF":8,"faF":10},"poseB":{"px":28,"py":40,"to":12,"hd":-6,"akN":[33,53.8],"kbN":90,"akF":[13.5,43.6],"kbF":-90,"shN":4,"faN":6,"shF":8,"faF":10},"gp":{"by":44,"bx":5,"bw":17,"vert":1},"footF":"free","shadow":[33,10]},
+{"id":"lunge","name":"Zancada","group":"Piernas","view":"side","foot":"plant","muscle":{"prim":["quads","glute"],"sec":["hams"]},"prim":"Cuadriceps, Gluteos","sec":"Isquiotibiales","gear":["db2"],"pose":{"px":30,"py":34,"to":6,"hd":-4,"akN":[36,53.8],"kbN":90,"akF":[23.5,54.2],"kbF":90,"shN":4,"faN":6,"shF":8,"faF":10},"poseB":{"px":30,"py":40,"to":6,"hd":-4,"akN":[36,53.8],"kbN":90,"akF":[23.5,54.2],"kbF":90,"shN":4,"faN":6,"shF":8,"faF":10},"gp":{"vert":1},"footF":"tiptoe","shadow":[30,13],"floorF":57},
+{"id":"walkinglunge","name":"Zancada caminando","group":"Piernas","view":"side","foot":"plant","muscle":{"prim":["quads","glute"],"sec":["hams","calf"]},"prim":"Cuadriceps, Gluteos","sec":"Isquiotibiales, Gemelos","gear":["db2"],"pose":{"px":30,"py":34,"to":10,"hd":-6,"akN":[37,53.8],"kbN":90,"akF":[24.5,54.2],"kbF":90,"shN":4,"faN":6,"shF":8,"faF":10},"poseB":{"px":30,"py":40,"to":10,"hd":-6,"akN":[37,53.8],"kbN":90,"akF":[24.5,54.2],"kbF":90,"shN":4,"faN":6,"shF":8,"faF":10},"gp":{"vert":1},"footF":"tiptoe","shadow":[31,13],"floorF":57},
+{"id":"reverselunge","name":"Zancada hacia atras","group":"Piernas","view":"side","foot":"plant","muscle":{"prim":["quads","glute"],"sec":["hams"]},"prim":"Cuadriceps, Gluteos","sec":"Isquiotibiales","gear":["db2"],"pose":{"px":32,"py":34,"to":4,"hd":-2,"akN":[36,53.8],"kbN":90,"akF":[25,54.2],"kbF":90,"shN":4,"faN":6,"shF":8,"faF":10},"poseB":{"px":32,"py":40,"to":4,"hd":-2,"akN":[36,53.8],"kbN":90,"akF":[25,54.2],"kbF":90,"shN":4,"faN":6,"shF":8,"faF":10},"gp":{"vert":1},"footF":"tiptoe","shadow":[31,13],"floorF":57},
+{"id":"stepup","name":"Subida al cajon","group":"Piernas","view":"side","foot":"plant","muscle":{"prim":["quads","glute"],"sec":["hams","calf"]},"prim":"Cuadriceps, Gluteos","sec":"Isquiotibiales, Gemelos","gear":["box","db2"],"pose":{"px":28,"py":36,"to":14,"hd":-6,"akN":[36,45.5],"kbN":90,"akF":[24,53.8],"kbF":90,"shN":4,"faN":6,"shF":8,"faF":10},"poseB":{"px":28,"py":31,"to":14,"hd":-6,"akN":[36,45.5],"kbN":90,"akF":[22,48],"kbF":90,"shN":4,"faN":6,"shF":8,"faF":10},"gp":{"top":48.5,"x":38,"vert":1},"footF":"free","shadow":[26,10],"floorN":48.5},
+{"id":"legext","name":"Extension de cuadriceps","group":"Piernas","view":"side","foot":"free","muscle":{"prim":["quads"],"sec":[]},"prim":"Cuadriceps","sec":"-","gear":["seatpad","legext"],"pose":{"px":23,"py":40,"to":-14,"hd":10,"hpN":90,"snN":2,"ftN":80,"hpF":86,"snF":-2,"ftF":80,"shN":8,"faN":8,"shF":12,"faF":12},"poseB":{"px":23,"py":40,"to":-14,"hd":10,"hpN":90,"snN":110,"ftN":-30,"hpF":86,"snF":106,"ftF":-30,"shN":8,"faN":8,"shF":12,"faF":12},"footF":"free","shadow":[24,10]},
+{"id":"legcurl","name":"Curl femoral tumbado","group":"Piernas","view":"side","foot":"free","muscle":{"prim":["hams"],"sec":["calf"]},"prim":"Isquiotibiales","sec":"Gemelos","gear":["highbench","proncurl"],"pose":{"px":30,"py":44,"to":95,"hd":-8,"hpN":-88,"snN":-88,"ftN":90,"hpF":-92,"snF":-92,"ftF":90,"shN":60,"faN":30,"shF":64,"faF":34},"poseB":{"px":30,"py":44,"to":95,"hd":-8,"hpN":-88,"snN":170,"ftN":200,"hpF":-92,"snF":166,"ftF":200,"shN":60,"faN":30,"shF":64,"faF":34},"gp":{"by":47,"bx":10,"bw":38},"footF":"free","shadow":[28,14]},
+{"id":"seatedlegcurl","name":"Curl femoral sentado","group":"Piernas","view":"side","foot":"free","muscle":{"prim":["hams"],"sec":["calf"]},"prim":"Isquiotibiales","sec":"Gemelos","gear":["seatback","legcurlm"],"pose":{"px":24,"py":42,"to":-14,"hd":8,"hpN":88,"snN":40,"ftN":20,"hpF":84,"snF":36,"ftF":20,"shN":8,"faN":8,"shF":12,"faF":12},"poseB":{"px":24,"py":42,"to":-14,"hd":8,"hpN":88,"snN":-20,"ftN":60,"hpF":84,"snF":-24,"ftF":60,"shN":8,"faN":8,"shF":12,"faF":12},"footF":"free","shadow":[26,11]},
+{"id":"rdl","name":"Peso muerto rumano","group":"Piernas","view":"side","foot":"plant","muscle":{"prim":["hams"],"sec":["glute","lowback","forearm"]},"prim":"Isquiotibiales","sec":"Gluteos, Zona lumbar, Antebrazos","gear":["plate"],"pose":{"px":27,"py":33,"to":6,"hd":-4,"akN":[30,53.8],"kbN":90,"akF":[28.6,54.2],"kbF":90,"wrN":[29.4,34],"ebN":90,"wrF":[28.6,33.7],"ebF":90},"poseB":{"px":22.6,"py":36,"to":63,"hd":-31,"akN":[31,54.7],"kbN":72,"akF":[29.6,54.9],"kbF":72,"wrN":[33.5,45.6],"ebN":-22,"wrF":[32.9,45.2],"ebF":-22},"gp":{"r":3.35},"shadow":[28,12]},
+{"id":"stiffdeadlift","name":"Peso muerto piernas rigidas","group":"Piernas","view":"side","foot":"plant","muscle":{"prim":["hams"],"sec":["glute","lowback"]},"prim":"Isquiotibiales","sec":"Gluteos, Zona lumbar","gear":["plate"],"pose":{"px":27,"py":33,"to":6,"hd":-4,"akN":[30,53.8],"kbN":90,"akF":[28.6,54.2],"kbF":90,"wrN":[29.4,34],"ebN":90,"wrF":[28.6,33.7],"ebF":90},"poseB":{"px":23,"py":35,"to":66,"hd":-33,"akN":[30,53.8],"kbN":60,"akF":[28.6,54.2],"kbF":60,"wrN":[35,45],"ebN":-15,"wrF":[34.4,44.6],"ebF":-15},"gp":{"r":4.0,"dy":1.4},"shadow":[29,12]},
+{"id":"singlelegrdl","name":"Peso muerto a una pierna","group":"Piernas","view":"side","foot":"plant","muscle":{"prim":["hams"],"sec":["glute","lowback"]},"prim":"Isquiotibiales","sec":"Gluteos, Zona lumbar","gear":["db"],"pose":{"px":30,"py":33,"to":6,"hd":-4,"akN":[32,53.8],"kbN":90,"hpF":-20,"snF":-20,"shN":0,"faN":0},"poseB":{"px":30,"py":34,"to":80,"hd":-42,"akN":[32,53.8],"kbN":90,"hpF":-70,"snF":-75,"shN":0,"faN":0},"gp":{"vert":1},"footF":"free","shadow":[32,11]},
+{"id":"goodmorning","name":"Buenos dias","group":"Piernas","view":"side","foot":"plant","muscle":{"prim":["hams","lowback"],"sec":["glute"]},"prim":"Isquiotibiales, Zona lumbar","sec":"Gluteos","gear":["barback"],"pose":{"px":30,"py":33,"to":6,"hd":-38,"akN":[31,53.8],"kbN":88,"akF":[29.6,54.2],"kbF":88,"shN":5,"faN":182,"shF":9,"faF":186},"poseB":{"px":29,"py":34,"to":60,"hd":-38,"akN":[30,53.6],"kbN":88,"akF":[28.6,54.0],"kbF":88,"shN":5,"faN":182,"shF":9,"faF":186},"shadow":[31,12]},
+{"id":"gobletsquat","name":"Sentadilla goblet","group":"Piernas","view":"side","foot":"plant","muscle":{"prim":["quads"],"sec":["glute","abs"]},"prim":"Cuadriceps","sec":"Gluteos, Abdomen","gear":["kb"],"pose":{"px":30,"py":33,"to":6,"hd":-8,"akN":[31,53.8],"kbN":90,"akF":[29.6,54.2],"kbF":90,"wrN":[33,22],"ebN":0,"wrF":[32.2,23],"ebF":0},"poseB":{"px":28,"py":43,"to":18,"hd":-8,"akN":[32,53.6],"kbN":90,"akF":[30.4,54.0],"kbF":90,"wrN":[35,31],"ebN":0,"wrF":[34.2,32.0],"ebF":0},"shadow":[31,11]},
+{"id":"beltsquat","name":"Sentadilla con cinturon","group":"Piernas","view":"side","foot":"plant","muscle":{"prim":["quads"],"sec":["glute"]},"prim":"Cuadriceps","sec":"Gluteos","gear":["beltw"],"pose":{"px":30,"py":33,"to":6,"hd":-6,"akN":[31,53.8],"kbN":90,"akF":[29.6,54.2],"kbF":90,"shN":6,"faN":8,"shF":10,"faF":12},"poseB":{"px":28,"py":43,"to":16,"hd":-6,"akN":[32,53.6],"kbN":90,"akF":[30.4,54.0],"kbF":90,"shN":6,"faN":8,"shF":10,"faF":12},"gp":{"wy":52},"shadow":[31,11]},
+{"id":"pistolsquat","name":"Sentadilla a una pierna","group":"Piernas","view":"side","foot":"plant","muscle":{"prim":["quads"],"sec":["glute","abs"]},"prim":"Cuadriceps","sec":"Gluteos, Abdomen","gear":["fists"],"pose":{"px":28,"py":34,"to":10,"hd":-14,"akN":[30,53.8],"kbN":90,"hpF":85,"snF":88,"shN":80,"faN":80},"poseB":{"px":28,"py":46,"to":30,"hd":-14,"akN":[31,53.8],"kbN":90,"hpF":85,"snF":88,"shN":80,"faN":80},"footF":"free","shadow":[30,9]},
+{"id":"sissysquat","name":"Sentadilla sisu","group":"Piernas","view":"side","foot":"tiptoe","muscle":{"prim":["quads"],"sec":[]},"prim":"Cuadriceps","sec":"-","gear":["fists"],"pose":{"px":28,"py":33,"to":-2,"hd":8,"hpN":2,"snN":2,"hpF":-2,"snF":-2,"shN":60,"faN":90,"shF":64,"faF":94},"poseB":{"px":28,"py":42,"to":-16,"hd":8,"hpN":70,"snN":-20,"hpF":66,"snF":-29,"shN":30,"faN":70,"shF":34,"faF":74},"footF":"tiptoe","shadow":[34,10],"floorN":57,"floorF":57},
+{"id":"wallsit","name":"Sentadilla isometrica en pared","group":"Piernas","view":"side","foot":"plant","muscle":{"prim":["quads"],"sec":["glute"]},"prim":"Cuadriceps","sec":"Gluteos","gear":["wall"],"pose":{"px":20,"py":32,"to":-2,"hd":4,"hpN":2,"snN":2,"hpF":-2,"snF":-2,"shN":8,"faN":8,"shF":12,"faF":12},"poseB":{"px":20,"py":42,"to":-2,"hd":4,"hpN":88,"snN":2,"hpF":84,"snF":6,"shN":70,"faN":95,"shF":74,"faF":99},"gp":{"x":16,"y0":14},"shadow":[26,10]},
+{"id":"calf","name":"Elevacion de pantorrilla","group":"Piernas","view":"side","foot":"tiptoe","muscle":{"prim":["calf"],"sec":[]},"prim":"Gemelos","sec":"-","gear":["step","db"],"pose":{"px":30,"py":34.0,"to":2,"hd":0,"hpN":3,"snN":1,"hpF":-1,"snF":-3,"shN":8,"faN":10,"shF":12,"faF":14},"poseB":{"px":30,"py":32.5,"to":2,"hd":0,"hpN":3,"snN":1,"hpF":-1,"snF":-3,"shN":8,"faN":10,"shF":12,"faF":14},"gp":{"vert":1,"top":55.3},"footF":"tiptoe","shadow":[31,7.5]},
+{"id":"seatedcalf","name":"Elevacion de pantorrilla sentado","group":"Piernas","view":"side","foot":"tiptoe","muscle":{"prim":["calf"],"sec":[]},"prim":"Gemelos","sec":"-","gear":["seatpad","step","calfseat"],"pose":{"px":24,"py":42.0,"to":-6,"hd":6,"hpN":86,"snN":6,"hpF":82,"snF":2,"shN":40,"faN":95,"shF":44,"faF":99},"poseB":{"px":24,"py":41,"to":-6,"hd":6,"hpN":86,"snN":6,"hpF":82,"snF":2,"shN":40,"faN":95,"shF":44,"faF":99},"gp":{"top":55.3,"sw":9.0},"footF":"tiptoe","shadow":[28,11],"floorN":55.3,"floorF":55.3},
+{"id":"donkeycalf","name":"Elevacion de talon burro","group":"Piernas","view":"side","foot":"tiptoe","muscle":{"prim":["calf"],"sec":[]},"prim":"Gemelos","sec":"-","gear":["step","benchbox"],"pose":{"px":24,"py":34.0,"to":75,"hd":-34,"hpN":3,"snN":1,"hpF":-1,"snF":-3,"shN":80,"faN":80,"shF":84,"faF":84},"poseB":{"px":24,"py":32.5,"to":75,"hd":-34,"hpN":3,"snN":1,"hpF":-1,"snF":-3,"shN":80,"faN":80,"shF":84,"faF":84},"gp":{"top":55.3,"by":32,"bx":48,"bw":13},"footF":"tiptoe","shadow":[26,10]},
+{"id":"nordiccurl","name":"Curl nordico","group":"Piernas","view":"side","foot":"free","muscle":{"prim":["hams"],"sec":["glute","calf"]},"prim":"Isquiotibiales","sec":"Gluteos, Gemelos","gear":["mat","ankhold"],"pose":{"px":30,"py":42,"to":8,"hd":-4,"hpN":-20,"snN":-95,"hpF":-24,"snF":-99,"shN":30,"faN":30,"shF":34,"faF":34},"poseB":{"px":30,"py":42,"to":55,"hd":-22,"hpN":-20,"snN":-95,"hpF":-24,"snF":-99,"shN":30,"faN":30,"shF":34,"faF":34},"gp":{"x0":12,"w":40},"footF":"free","shadow":[26,12]},
+{"id":"sledpush","name":"Empuje de trineo","group":"Piernas","view":"side","foot":"plant","muscle":{"prim":["quads","glute"],"sec":["calf","delt"]},"prim":"Cuadriceps, Gluteos","sec":"Gemelos, Deltoides","gear":["sled"],"pose":{"px":23,"py":40,"to":45,"hd":-20,"akN":[17,53.8],"kbN":90,"akF":[30,53.8],"kbF":90,"shN":95,"faN":95,"shF":99,"faF":99},"poseB":{"px":24,"py":40,"to":45,"hd":-20,"akN":[22,53.8],"kbN":90,"akF":[35,53.8],"kbF":90,"shN":95,"faN":95,"shF":99,"faF":99},"shadow":[28,13]},
+{"id":"sumodeadlift","name":"Peso muerto sumo","group":"Piernas","view":"front","foot":"plant","muscle":{"prim":["glute","quads"],"sec":["adduct","lowback","traps"]},"prim":"Gluteos, Cuadriceps","sec":"Aductores, Zona lumbar, Trapecio","gear":["bbfront"],"pose":{"px":32,"py":48,"to":0,"hd":0,"akN":[44,53.8],"kbN":90,"akF":[20,53.8],"kbF":-90,"shN":2,"faN":2,"shF":-2,"faF":-2},"poseB":{"px":32,"py":42,"to":0,"hd":0,"akN":[44,53.8],"kbN":90,"akF":[20,53.8],"kbF":-90,"shN":2,"faN":2,"shF":-2,"faF":-2},"gp":{"r":3.9},"shadow":[32,14]},
+{"id":"hipthrust","name":"Empuje de cadera","group":"Gluteos","view":"side","foot":"plant","muscle":{"prim":["glute"],"sec":["hams","quads"]},"prim":"Gluteos","sec":"Isquiotibiales, Cuadriceps","gear":["hipbench","plate"],"pose":{"px":32,"py":50,"to":-98,"hd":12,"akN":[42,53.8],"kbN":180,"akF":[40.6,54.2],"kbF":180,"wrN":[31,52],"ebN":0,"wrF":[30.2,52.8],"ebF":0},"poseB":{"px":32,"py":42,"to":-105,"hd":12,"akN":[42,53.8],"kbN":180,"akF":[40.6,54.2],"kbF":180,"wrN":[31,44],"ebN":0,"wrF":[30.2,45.0],"ebF":0},"gp":{"r":3.4,"dx":0.0,"dy":0.0},"shadow":[36,13]},
+{"id":"singlehipthrust","name":"Empuje de cadera a una pierna","group":"Gluteos","view":"side","foot":"plant","muscle":{"prim":["glute"],"sec":["hams"]},"prim":"Gluteos","sec":"Isquiotibiales","gear":["hipbench"],"pose":{"px":32,"py":50,"to":-98,"hd":12,"akN":[42,53.8],"kbN":180,"hpF":115,"snF":110,"wrN":[26,55],"ebN":180,"hnN":10,"wrF":[25,55.4],"ebF":180,"hnF":10},"poseB":{"px":32,"py":42,"to":-105,"hd":12,"akN":[42,53.8],"kbN":180,"hpF":130,"snF":125,"wrN":[26,52],"ebN":0,"hnN":10,"wrF":[25,52.6],"ebF":0,"hnF":10},"footF":"free","shadow":[36,13]},
+{"id":"glutebridge","name":"Puente de gluteos","group":"Gluteos","view":"side","foot":"plant","muscle":{"prim":["glute"],"sec":["hams"]},"prim":"Gluteos","sec":"Isquiotibiales","gear":["mat"],"pose":{"px":32,"py":52,"to":-100,"hd":40,"akN":[42,53.8],"kbN":180,"akF":[40.6,54.2],"kbF":180,"wrN":[32,55.4],"ebN":180,"hnN":0,"wrF":[31,55.8],"ebF":180,"hnF":0},"poseB":{"px":32,"py":46,"to":-118,"hd":40,"akN":[42,53.8],"kbN":180,"akF":[40.6,54.2],"kbF":180,"wrN":[34,55.4],"ebN":180,"hnN":0,"wrF":[33,55.8],"ebF":180,"hnF":0},"gp":{"x0":8,"w":42}},
+{"id":"frogpump","name":"Puente rana","group":"Gluteos","view":"side","foot":"free","muscle":{"prim":["glute"],"sec":["adduct"]},"prim":"Gluteos","sec":"Aductores","gear":["mat"],"pose":{"px":32,"py":52,"to":-100,"hd":40,"akN":[37,51],"kbN":180,"akF":[36.0,52.0],"kbF":180,"wrN":[32,55.4],"ebN":180,"hnN":0,"wrF":[31,55.8],"ebF":180,"hnF":0},"poseB":{"px":32,"py":46,"to":-118,"hd":40,"akN":[37,51],"kbN":180,"akF":[36.0,52.0],"kbF":180,"wrN":[34,55.4],"ebN":180,"hnN":0,"wrF":[33,55.8],"ebF":180,"hnF":0},"gp":{"x0":8,"w":42},"footF":"free"},
+{"id":"kickback","name":"Patada de gluteo","group":"Gluteos","view":"side","foot":"free","muscle":{"prim":["glute"],"sec":["hams"]},"prim":"Gluteos","sec":"Isquiotibiales","gear":["mat"],"pose":{"px":30,"py":43,"to":70,"hd":-24,"hpN":-40,"snN":-120,"hpF":2,"snF":-92,"shN":6,"faN":6,"shF":10,"faF":10},"poseB":{"px":30,"py":43,"to":70,"hd":-24,"hpN":-100,"snN":-110,"hpF":2,"snF":-92,"shN":6,"faN":6,"shF":10,"faF":10},"gp":{"x0":6,"w":48},"footF":"free"},
+{"id":"kickbackmachine","name":"Patada de gluteo en maquina","group":"Gluteos","view":"side","foot":"free","muscle":{"prim":["glute"],"sec":["hams"]},"prim":"Gluteos","sec":"Isquiotibiales","gear":["kickbackm"],"pose":{"px":30,"py":34,"to":20,"hd":-8,"hpN":2,"snN":2,"akF":[31,53.8],"kbF":90,"shN":60,"faN":95,"shF":64,"faF":99},"poseB":{"px":30,"py":34,"to":20,"hd":-8,"hpN":-40,"snN":-60,"akF":[31,53.8],"kbF":90,"shN":60,"faN":95,"shF":64,"faF":99},"shadow":[30,10]},
+{"id":"abduction","name":"Abductores en maquina","group":"Gluteos","view":"front","foot":"free","muscle":{"prim":["abduct","glute"],"sec":[]},"prim":"Abductores, Gluteos","sec":"-","gear":["abdm"],"pose":{"px":32,"py":35,"to":0,"hd":0,"akN":[37,52],"kbN":90,"akF":[27,52],"kbF":-90,"shN":10,"faN":10,"shF":-10,"faF":-10},"poseB":{"px":32,"py":35,"to":0,"hd":0,"akN":[45,52],"kbN":90,"akF":[19,52],"kbF":-90,"shN":10,"faN":10,"shF":-10,"faF":-10},"footF":"free","shadow":[32,14]},
+{"id":"adduction","name":"Aductores en maquina","group":"Gluteos","view":"front","foot":"free","muscle":{"prim":["adduct"],"sec":["glute"]},"prim":"Aductores","sec":"Gluteos","gear":["abdm"],"pose":{"px":32,"py":35,"to":0,"hd":0,"akN":[45,52],"kbN":90,"akF":[19,52],"kbF":-90,"shN":10,"faN":10,"shF":-10,"faF":-10},"poseB":{"px":32,"py":35,"to":0,"hd":0,"akN":[36,55.8],"kbN":90,"akF":[27.6,55.8],"kbF":-90,"shN":10,"faN":10,"shF":-10,"faF":-10},"gp":{"inner":1},"footF":"free","shadow":[32,12]},
+{"id":"sumosquat","name":"Sentadilla sumo","group":"Gluteos","view":"front","foot":"plant","muscle":{"prim":["glute","adduct"],"sec":["quads"]},"prim":"Gluteos, Aductores","sec":"Cuadriceps","gear":["dbmid"],"pose":{"px":32,"py":33,"to":0,"hd":0,"akN":[40,53.8],"kbN":90,"akF":[24,53.8],"kbF":-90,"shN":-4,"faN":-8,"shF":4,"faF":8},"poseB":{"px":32,"py":40,"to":0,"hd":0,"akN":[44,53.8],"kbN":90,"akF":[20,53.8],"kbF":-90,"shN":-4,"faN":-8,"shF":4,"faF":8},"gp":{"r":2.0},"shadow":[32,14]},
+{"id":"pullthrough","name":"Pull-through en polea","group":"Gluteos","view":"side","foot":"plant","muscle":{"prim":["glute"],"sec":["hams","lowback"]},"prim":"Gluteos","sec":"Isquiotibiales, Zona lumbar","gear":["cable"],"pose":{"px":26,"py":36,"to":58,"hd":-26,"akN":[30,53.8],"kbN":90,"akF":[28.6,54.2],"kbF":90,"wrN":[33,43],"ebN":90,"wrF":[32.6,42.8],"ebF":90},"poseB":{"px":30,"py":33,"to":8,"hd":-4,"akN":[32,53.8],"kbN":90,"akF":[30.6,54.2],"kbF":90,"wrN":[32,34],"ebN":90,"wrF":[31.2,33.8],"ebF":90},"gp":{"cx":8,"cy":50,"sy":34,"ty":22,"grip":"rope","h":1},"shadow":[30,12]},
+{"id":"curtsylunge","name":"Zancada cruzada","group":"Gluteos","view":"side","foot":"plant","muscle":{"prim":["glute"],"sec":["quads","abduct"]},"prim":"Gluteos","sec":"Cuadriceps, Abductores","gear":["db2"],"pose":{"px":30,"py":35,"to":8,"hd":-4,"akN":[35,53.8],"kbN":90,"akF":[22,54.2],"kbF":90,"shN":4,"faN":6,"shF":8,"faF":10},"poseB":{"px":30,"py":41,"to":8,"hd":-4,"akN":[35,53.8],"kbN":90,"akF":[22,54.2],"kbF":90,"shN":4,"faN":6,"shF":8,"faF":10},"gp":{"vert":1},"footF":"tiptoe","shadow":[30,12],"floorF":57},
+{"id":"lateralwalk","name":"Caminata lateral con banda","group":"Gluteos","view":"front","foot":"plant","muscle":{"prim":["abduct","glute"],"sec":["quads"]},"prim":"Abductores, Gluteos","sec":"Cuadriceps","gear":["kneeband"],"pose":{"px":32,"py":38,"to":0,"hd":0,"akN":[38,53.8],"kbN":90,"akF":[26,53.8],"kbF":-90,"shN":-6,"faN":-25,"shF":6,"faF":25},"poseB":{"px":32,"py":38,"to":0,"hd":0,"akN":[43,53.8],"kbN":90,"akF":[21,53.8],"kbF":-90,"shN":-6,"faN":-25,"shF":6,"faF":25},"shadow":[32,13]},
+{"id":"ohp","name":"Press militar","group":"Hombros","view":"side","foot":"plant","muscle":{"prim":["delt"],"sec":["tri","traps","abs"]},"prim":"Deltoides","sec":"Triceps, Trapecio, Abdomen","gear":["plate"],"pose":{"hpN":2,"snN":2,"hpF":-2,"snF":-2,"px":30,"py":32,"to":-4,"hd":4,"shN":62,"faN":198,"shF":66,"faF":202},"poseB":{"hpN":2,"snN":2,"hpF":-2,"snF":-2,"px":30,"py":36,"to":-4,"hd":4,"shN":110,"faN":185,"shF":114,"faF":189,"akN":[32,53.8],"kbN":90,"akF":[30.6,54.2],"kbF":90},"gp":{"r":3.2,"dy":0.0},"shadow":[31,10]},
+{"id":"pushpress","name":"Push press","group":"Hombros","view":"side","foot":"plant","muscle":{"prim":["delt"],"sec":["tri","quads"]},"prim":"Deltoides","sec":"Triceps, Cuadriceps","gear":["plate"],"pose":{"px":30,"py":34,"to":-4,"hd":4,"akN":[32,53.8],"kbN":90,"akF":[30.6,54.2],"kbF":90,"shN":64,"faN":200,"shF":68,"faF":204},"poseB":{"px":30,"py":37,"to":-4,"hd":4,"akN":[32,53.8],"kbN":90,"akF":[30.6,54.2],"kbF":90,"shN":112,"faN":187,"shF":116,"faF":191},"gp":{"r":3.2},"shadow":[31,10]},
+{"id":"smithpress","name":"Press de hombro en Smith","group":"Hombros","view":"side","foot":"plant","muscle":{"prim":["delt"],"sec":["tri"]},"prim":"Deltoides","sec":"Triceps","gear":["smith","plate"],"pose":{"hpN":2,"snN":2,"hpF":-2,"snF":-2,"px":30,"py":32,"to":-2,"hd":4,"shN":62,"faN":198,"shF":66,"faF":202},"poseB":{"hpN":2,"snN":2,"hpF":-2,"snF":-2,"px":30,"py":36,"to":-2,"hd":4,"shN":110,"faN":185,"shF":114,"faF":189,"akN":[32,53.8],"kbN":90,"akF":[30.6,54.2],"kbF":90},"gp":{"x0":24,"x1":44,"r":3.2},"shadow":[31,10]},
+{"id":"seateddb","name":"Press de hombro con mancuernas","group":"Hombros","view":"side","foot":"plant","muscle":{"prim":["delt"],"sec":["tri"]},"prim":"Deltoides","sec":"Triceps","gear":["benchback","db2"],"pose":{"hpN":88,"snN":4,"hpF":84,"snF":10,"px":26,"py":43.5,"to":-4,"hd":4,"shN":130,"faN":185,"shF":134,"faF":189},"poseB":{"hpN":88,"snN":4,"hpF":84,"snF":10,"px":26,"py":43.5,"to":-4,"hd":4,"shN":165,"faN":182,"shF":169,"faF":186},"gp":{"vert":0,"sw":10.0},"shadow":[32,14]},
+{"id":"arnold","name":"Press Arnold","group":"Hombros","view":"side","foot":"plant","muscle":{"prim":["delt"],"sec":["tri"]},"prim":"Deltoides","sec":"Triceps","gear":["benchback","db2"],"pose":{"hpN":88,"snN":4,"hpF":84,"snF":10,"px":26,"py":43.5,"to":-4,"hd":4,"shN":115,"faN":165,"shF":119,"faF":169},"poseB":{"hpN":88,"snN":4,"hpF":84,"snF":10,"px":26,"py":43.5,"to":-4,"hd":4,"shN":160,"faN":178,"shF":164,"faF":182},"gp":{"vert":1,"sw":10.0},"shadow":[32,14]},
+{"id":"machinesp","name":"Press de hombro en maquina","group":"Hombros","view":"side","foot":"plant","muscle":{"prim":["delt"],"sec":["tri"]},"prim":"Deltoides","sec":"Triceps","gear":["machinepress"],"pose":{"hpN":88,"snN":4,"hpF":84,"snF":10,"px":26,"py":43.5,"to":-4,"hd":4,"wrN":[30,24],"ebN":40,"wrF":[29.2,25],"ebF":40},"poseB":{"hpN":88,"snN":4,"hpF":84,"snF":10,"px":26,"py":43.5,"to":-4,"hd":4,"wrN":[32,14],"ebN":40,"wrF":[31.2,15.2],"ebF":40},"gp":{"ay":-3.0,"sy":30},"shadow":[32,14]},
+{"id":"landminepress","name":"Press landmine","group":"Hombros","view":"side","foot":"plant","muscle":{"prim":["delt"],"sec":["tri","abs"]},"prim":"Deltoides","sec":"Triceps, Abdomen","gear":["landmine"],"pose":{"hpN":2,"snN":2,"hpF":-2,"snF":-2,"px":28,"py":32,"to":-6,"hd":6,"wrN":[29,22],"ebN":0,"shF":8,"faF":10},"poseB":{"hpN":2,"snN":2,"hpF":-2,"snF":-2,"px":28,"py":32,"to":-6,"hd":6,"wrN":[38,14],"ebN":0,"shF":8,"faF":10},"gp":{"ax":50},"shadow":[29,10]},
+{"id":"lateral","name":"Elevaciones laterales","group":"Hombros","view":"front","foot":"plant","muscle":{"prim":["delt"],"sec":["traps"]},"prim":"Deltoides","sec":"Trapecio","gear":["db2"],"pose":{"hpN":4,"snN":4,"hpF":-4,"snF":-4,"px":32,"py":32,"to":0,"hd":0,"shN":8,"faN":8,"shF":-8,"faF":-8},"poseB":{"hpN":4,"snN":4,"hpF":-4,"snF":-4,"px":32,"py":32,"to":0,"hd":0,"shN":95,"faN":100,"shF":-95,"faF":-100},"gp":{"vert":0},"shadow":[32,11]},
+{"id":"cablelateral","name":"Elevacion lateral en polea","group":"Hombros","view":"front","foot":"plant","muscle":{"prim":["delt"],"sec":[]},"prim":"Deltoides","sec":"-","gear":["cable"],"pose":{"hpN":4,"snN":4,"hpF":-4,"snF":-4,"px":30,"py":32,"to":0,"hd":0,"shN":10,"faN":10,"shF":-6,"faF":-8},"poseB":{"hpN":4,"snN":4,"hpF":-4,"snF":-4,"px":30,"py":32,"to":0,"hd":0,"shN":95,"faN":100,"shF":-6,"faF":-8},"gp":{"cx":57,"cy":52,"h":0,"ty":16},"shadow":[30,11]},
+{"id":"lateralmachine","name":"Elevacion lateral en maquina","group":"Hombros","view":"front","foot":"plant","muscle":{"prim":["delt"],"sec":[]},"prim":"Deltoides","sec":"-","gear":["deltpads"],"pose":{"hpN":4,"snN":4,"hpF":-4,"snF":-4,"px":32,"py":32,"to":0,"hd":0,"shN":15,"faN":60,"shF":-15,"faF":-60},"poseB":{"hpN":4,"snN":4,"hpF":-4,"snF":-4,"px":32,"py":32,"to":0,"hd":0,"shN":70,"faN":120,"shF":-70,"faF":-120},"gp":{"ty":7},"shadow":[32,11]},
+{"id":"frontraise","name":"Elevacion frontal","group":"Hombros","view":"side","foot":"plant","muscle":{"prim":["delt"],"sec":["chest"]},"prim":"Deltoides","sec":"Pectoral","gear":["db2"],"pose":{"hpN":2,"snN":2,"hpF":-2,"snF":-2,"px":28,"py":32,"to":-2,"hd":2,"shN":6,"faN":6,"shF":10,"faF":10},"poseB":{"hpN":2,"snN":2,"hpF":-2,"snF":-2,"px":28,"py":32,"to":-2,"hd":2,"shN":90,"faN":90,"shF":94,"faF":94},"gp":{"vert":1},"shadow":[29,10]},
+{"id":"platefrontraise","name":"Elevacion frontal con disco","group":"Hombros","view":"side","foot":"plant","muscle":{"prim":["delt"],"sec":["chest"]},"prim":"Deltoides","sec":"Pectoral","gear":["plateheld"],"pose":{"hpN":2,"snN":2,"hpF":-2,"snF":-2,"px":28,"py":32,"to":-2,"hd":2,"shN":6,"faN":6,"shF":10,"faF":10},"poseB":{"hpN":2,"snN":2,"hpF":-2,"snF":-2,"px":28,"py":32,"to":-2,"hd":2,"shN":90,"faN":90,"shF":94,"faF":94},"gp":{"dx":1.6,"ry":3.6},"shadow":[29,10]},
+{"id":"reversefly","name":"Aperturas invertidas","group":"Hombros","view":"side","foot":"plant","muscle":{"prim":["delt"],"sec":["traps","lats"]},"prim":"Deltoides","sec":"Trapecio, Dorsal ancho","gear":["db2"],"pose":{"px":26,"py":34,"to":68,"hd":-30,"akN":[28,53.8],"kbN":90,"akF":[26.6,54.2],"kbF":90,"shN":0,"faN":0,"shF":4,"faF":4},"poseB":{"px":26,"py":34,"to":68,"hd":-30,"akN":[28,53.8],"kbN":90,"akF":[26.6,54.2],"kbF":90,"shN":-115,"faN":-120,"shF":-111,"faF":-116},"gp":{"vert":0},"shadow":[28,12]},
+{"id":"reversepec","name":"Contractora inversa","group":"Hombros","view":"side","foot":"plant","muscle":{"prim":["delt"],"sec":["traps"]},"prim":"Deltoides","sec":"Trapecio","gear":["seatback","armpad"],"pose":{"hpN":88,"snN":4,"hpF":84,"snF":10,"px":28,"py":43.5,"to":-4,"hd":4,"shN":95,"faN":95,"shF":99,"faF":99},"poseB":{"hpN":88,"snN":4,"hpF":84,"snF":10,"px":28,"py":43.5,"to":-4,"hd":4,"shN":-100,"faN":-95,"shF":-96,"faF":-91},"gp":{"ty":12},"shadow":[33,14]},
+{"id":"facepull","name":"Face pull","group":"Hombros","view":"front","foot":"plant","muscle":{"prim":["delt"],"sec":["traps","lats"]},"prim":"Deltoides","sec":"Trapecio, Dorsal ancho","gear":["cable2"],"pose":{"hpN":4,"snN":4,"hpF":-4,"snF":-4,"px":32,"py":32,"to":0,"hd":0,"wrN":[44,20],"ebN":90,"wrF":[20,20],"ebF":-90},"poseB":{"hpN":4,"snN":4,"hpF":-4,"snF":-4,"px":32,"py":32,"to":0,"hd":0,"wrN":[40,12],"ebN":90,"wrF":[24,12],"ebF":-90},"gp":{"x0":22,"x1":42,"cy":5},"shadow":[32,11]},
+{"id":"shrug","name":"Encogimientos","group":"Hombros","view":"front","foot":"plant","muscle":{"prim":["traps"],"sec":["forearm"]},"prim":"Trapecio","sec":"Antebrazos","gear":["bbfront"],"pose":{"hpN":4,"snN":4,"hpF":-4,"snF":-4,"px":32,"py":33.2,"to":0,"hd":0,"shN":6,"faN":6,"shF":-6,"faF":-6},"poseB":{"hpN":4,"snN":4,"hpF":-4,"snF":-4,"px":32,"py":32,"to":0,"hd":0,"shN":6,"faN":6,"shF":-6,"faF":-6},"gp":{"r":3.6},"shadow":[32,11]},
+{"id":"dbshrug","name":"Encogimientos con mancuernas","group":"Hombros","view":"front","foot":"plant","muscle":{"prim":["traps"],"sec":["forearm"]},"prim":"Trapecio","sec":"Antebrazos","gear":["dbfront"],"pose":{"hpN":4,"snN":4,"hpF":-4,"snF":-4,"px":32,"py":33.2,"to":0,"hd":0,"shN":8,"faN":8,"shF":-8,"faF":-8},"poseB":{"hpN":4,"snN":4,"hpF":-4,"snF":-4,"px":32,"py":32,"to":0,"hd":0,"shN":8,"faN":8,"shF":-8,"faF":-8},"gp":{"vert":1},"shadow":[32,11]},
+{"id":"uprightrow","name":"Remo al menton","group":"Hombros","view":"front","foot":"plant","muscle":{"prim":["delt","traps"],"sec":["bi"]},"prim":"Deltoides, Trapecio","sec":"Biceps","gear":["bbfront"],"pose":{"hpN":4,"snN":4,"hpF":-4,"snF":-4,"px":32,"py":32,"to":0,"hd":0,"wrN":[36,33],"ebN":90,"wrF":[28,33],"ebF":-90},"poseB":{"hpN":4,"snN":4,"hpF":-4,"snF":-4,"px":32,"py":32,"to":0,"hd":0,"wrN":[34,26],"ebN":90,"wrF":[30,26],"ebF":-90},"gp":{"r":3.0},"shadow":[32,11]},
+{"id":"dbuprightrow","name":"Remo al menton con mancuernas","group":"Hombros","view":"front","foot":"plant","muscle":{"prim":["delt","traps"],"sec":["bi"]},"prim":"Deltoides, Trapecio","sec":"Biceps","gear":["dbfront"],"pose":{"hpN":4,"snN":4,"hpF":-4,"snF":-4,"px":32,"py":32,"to":0,"hd":0,"wrN":[37,33],"ebN":90,"wrF":[27,33],"ebF":-90},"poseB":{"hpN":4,"snN":4,"hpF":-4,"snF":-4,"px":32,"py":32,"to":0,"hd":0,"wrN":[35,26],"ebN":90,"wrF":[29,26],"ebF":-90},"gp":{"vert":0},"shadow":[32,11]},
+{"id":"bandpullapart","name":"Band pull apart","group":"Hombros","view":"front","foot":"plant","muscle":{"prim":["delt"],"sec":["traps"]},"prim":"Deltoides","sec":"Trapecio","gear":["band"],"pose":{"hpN":4,"snN":4,"hpF":-4,"snF":-4,"px":32,"py":32,"to":0,"hd":0,"shN":45,"faN":20,"shF":-45,"faF":-20},"poseB":{"hpN":4,"snN":4,"hpF":-4,"snF":-4,"px":32,"py":32,"to":0,"hd":0,"shN":88,"faN":88,"shF":-88,"faF":-88},"gp":{"sag":1.4},"shadow":[32,11]},
+{"id":"yraise","name":"Elevacion en Y","group":"Hombros","view":"front","foot":"plant","muscle":{"prim":["delt"],"sec":["traps"]},"prim":"Deltoides","sec":"Trapecio","gear":["db2"],"pose":{"px":32,"py":34,"to":0,"hd":0,"akN":[35,53.8],"kbN":90,"akF":[29,53.8],"kbF":-90,"shN":15,"faN":15,"shF":-15,"faF":-15},"poseB":{"px":32,"py":34,"to":0,"hd":0,"akN":[35,53.8],"kbN":90,"akF":[29,53.8],"kbF":-90,"shN":130,"faN":135,"shF":-130,"faF":-135},"gp":{"vert":1},"shadow":[32,12]},
+{"id":"bbcurl","name":"Curl con barra","group":"Biceps","view":"side","foot":"plant","muscle":{"prim":["bi"],"sec":["forearm"]},"prim":"Biceps","sec":"Antebrazos","gear":["plate"],"pose":{"hpN":2,"snN":2,"hpF":-2,"snF":-2,"px":30,"py":32,"to":-2,"hd":2,"shN":8,"faN":8,"shF":12,"faF":12},"poseB":{"hpN":2,"snN":2,"hpF":-2,"snF":-2,"px":30,"py":32,"to":-2,"hd":2,"shN":8,"faN":130,"shF":12,"faF":134},"gp":{"r":3.0},"shadow":[31,10]},
+{"id":"ezcurl","name":"Curl con barra Z","group":"Biceps","view":"side","foot":"plant","muscle":{"prim":["bi"],"sec":["forearm"]},"prim":"Biceps","sec":"Antebrazos","gear":["plate"],"pose":{"hpN":2,"snN":2,"hpF":-2,"snF":-2,"px":30,"py":32,"to":-2,"hd":2,"shN":8,"faN":8,"shF":12,"faF":12},"poseB":{"hpN":2,"snN":2,"hpF":-2,"snF":-2,"px":30,"py":32,"to":-2,"hd":2,"shN":8,"faN":125,"shF":12,"faF":129},"gp":{"r":2.6},"shadow":[31,10]},
+{"id":"curl21s","name":"Curl 21","group":"Biceps","view":"side","foot":"plant","muscle":{"prim":["bi"],"sec":["forearm"]},"prim":"Biceps","sec":"Antebrazos","gear":["plate"],"pose":{"hpN":2,"snN":2,"hpF":-2,"snF":-2,"px":30,"py":32,"to":-2,"hd":2,"shN":8,"faN":8,"shF":12,"faF":12},"poseB":{"hpN":2,"snN":2,"hpF":-2,"snF":-2,"px":30,"py":32,"to":-2,"hd":2,"shN":8,"faN":98,"shF":12,"faF":102},"gp":{"r":2.8},"shadow":[31,10]},
+{"id":"reversecurl","name":"Curl inverso","group":"Biceps","view":"side","foot":"plant","muscle":{"prim":["forearm","bi"],"sec":[]},"prim":"Antebrazos, Biceps","sec":"-","gear":["plate"],"pose":{"hpN":2,"snN":2,"hpF":-2,"snF":-2,"px":30,"py":32,"to":-2,"hd":2,"shN":8,"faN":8,"shF":12,"faF":12},"poseB":{"hpN":2,"snN":2,"hpF":-2,"snF":-2,"px":30,"py":32,"to":-2,"hd":2,"shN":8,"faN":120,"shF":12,"faF":124},"gp":{"r":2.8},"shadow":[31,10]},
+{"id":"dragcurl","name":"Curl drag","group":"Biceps","view":"side","foot":"plant","muscle":{"prim":["bi"],"sec":["forearm"]},"prim":"Biceps","sec":"Antebrazos","gear":["plate"],"pose":{"hpN":2,"snN":2,"hpF":-2,"snF":-2,"px":30,"py":32,"to":-2,"hd":2,"shN":-25,"faN":-20,"shF":-21,"faF":-16},"poseB":{"hpN":2,"snN":2,"hpF":-2,"snF":-2,"px":30,"py":32,"to":-2,"hd":2,"shN":-25,"faN":115,"shF":-21,"faF":119},"gp":{"r":2.8},"shadow":[31,10]},
+{"id":"dbcurl","name":"Curl con mancuernas","group":"Biceps","view":"side","foot":"plant","muscle":{"prim":["bi"],"sec":["forearm"]},"prim":"Biceps","sec":"Antebrazos","gear":["db2"],"pose":{"hpN":2,"snN":2,"hpF":-2,"snF":-2,"px":30,"py":32,"to":-2,"hd":2,"shN":8,"faN":8,"shF":12,"faF":12},"poseB":{"hpN":2,"snN":2,"hpF":-2,"snF":-2,"px":30,"py":32,"to":-2,"hd":2,"shN":8,"faN":130,"shF":12,"faF":134},"gp":{"vert":0},"shadow":[31,10]},
+{"id":"hammer","name":"Curl martillo","group":"Biceps","view":"side","foot":"plant","muscle":{"prim":["bi","forearm"],"sec":[]},"prim":"Biceps, Antebrazos","sec":"-","gear":["db2"],"pose":{"hpN":2,"snN":2,"hpF":-2,"snF":-2,"px":30,"py":32,"to":-2,"hd":2,"shN":8,"faN":8,"shF":12,"faF":12},"poseB":{"hpN":2,"snN":2,"hpF":-2,"snF":-2,"px":30,"py":32,"to":-2,"hd":2,"shN":8,"faN":125,"shF":12,"faF":129},"gp":{"vert":1},"shadow":[31,10]},
+{"id":"zottman","name":"Curl Zottman","group":"Biceps","view":"side","foot":"plant","muscle":{"prim":["bi","forearm"],"sec":[]},"prim":"Biceps, Antebrazos","sec":"-","gear":["db2"],"pose":{"hpN":2,"snN":2,"hpF":-2,"snF":-2,"px":30,"py":32,"to":-2,"hd":2,"shN":8,"faN":8,"shF":12,"faF":12},"poseB":{"hpN":2,"snN":2,"hpF":-2,"snF":-2,"px":30,"py":32,"to":-2,"hd":2,"shN":8,"faN":140,"shF":12,"faF":144},"gp":{"vert":1},"shadow":[31,10]},
+{"id":"inclinecurl","name":"Curl inclinado","group":"Biceps","view":"side","foot":"plant","muscle":{"prim":["bi"],"sec":["forearm"]},"prim":"Biceps","sec":"Antebrazos","gear":["benchflat","db2"],"pose":{"px":30,"py":42,"to":-30,"hd":6,"shN":-8,"faN":-8,"shF":-4,"faF":-4,"hpN":74,"snN":-20,"hpF":70,"snF":-24},"poseB":{"px":30,"py":42,"to":-30,"hd":6,"shN":-8,"faN":60,"shF":-4,"faF":64,"hpN":74,"snN":-20,"hpF":70,"snF":-24},"gp":{"off":4.4,"back":2.0,"fwd":3.0,"vert":0},"shadow":[34,13]},
+{"id":"preacher","name":"Curl predicador","group":"Biceps","view":"side","foot":"plant","muscle":{"prim":["bi"],"sec":["forearm"]},"prim":"Biceps","sec":"Antebrazos","gear":["preacher","plate"],"pose":{"hpN":88,"snN":4,"hpF":84,"snF":10,"px":27,"py":43.5,"to":-6,"hd":6,"shN":60,"faN":60,"shF":64,"faF":64},"poseB":{"hpN":88,"snN":4,"hpF":84,"snF":10,"px":27,"py":43.5,"to":-6,"hd":6,"shN":60,"faN":140,"shF":64,"faF":144},"gp":{"r":2.8},"shadow":[33,13]},
+{"id":"spidercurl","name":"Curl arana","group":"Biceps","view":"side","foot":"free","muscle":{"prim":["bi"],"sec":["forearm"]},"prim":"Biceps","sec":"Antebrazos","gear":["highbench","db2"],"pose":{"px":30,"py":34,"to":100,"hd":-14,"shN":0,"faN":2,"shF":4,"faF":6,"hpN":-88,"snN":-88,"hpF":-92,"snF":-92},"poseB":{"px":30,"py":34,"to":100,"hd":-14,"shN":0,"faN":60,"shF":4,"faF":64,"hpN":-88,"snN":-88,"hpF":-92,"snF":-92},"gp":{"by":39,"bx":13,"bw":35,"vert":0},"footF":"free","shadow":[30,14]},
+{"id":"concentration","name":"Curl concentrado","group":"Biceps","view":"side","foot":"plant","muscle":{"prim":["bi"],"sec":["forearm"]},"prim":"Biceps","sec":"Antebrazos","gear":["benchbox","db"],"pose":{"hpN":88,"snN":4,"hpF":84,"snF":10,"px":26,"py":43.5,"to":30,"hd":-16,"shN":10,"faN":30,"shF":14,"faF":34},"poseB":{"hpN":88,"snN":4,"hpF":84,"snF":10,"px":26,"py":43.5,"to":30,"hd":-16,"shN":10,"faN":120,"shF":14,"faF":124},"gp":{"by":46,"bx":16,"bw":20,"vert":1},"shadow":[31,12]},
+{"id":"cablecurl","name":"Curl en polea","group":"Biceps","view":"side","foot":"plant","muscle":{"prim":["bi"],"sec":["forearm"]},"prim":"Biceps","sec":"Antebrazos","gear":["cable"],"pose":{"hpN":2,"snN":2,"hpF":-2,"snF":-2,"px":28,"py":32,"to":-2,"hd":2,"shN":8,"faN":20,"shF":12,"faF":24},"poseB":{"hpN":2,"snN":2,"hpF":-2,"snF":-2,"px":28,"py":32,"to":-2,"hd":2,"shN":8,"faN":125,"shF":12,"faF":129},"gp":{"cx":54,"cy":52,"h":0,"ty":20,"grip":"bar"},"shadow":[29,10]},
+{"id":"cablehammer","name":"Curl martillo en polea","group":"Biceps","view":"side","foot":"plant","muscle":{"prim":["bi","forearm"],"sec":[]},"prim":"Biceps, Antebrazos","sec":"-","gear":["cable"],"pose":{"hpN":2,"snN":2,"hpF":-2,"snF":-2,"px":28,"py":32,"to":-2,"hd":2,"shN":8,"faN":20,"shF":12,"faF":24},"poseB":{"hpN":2,"snN":2,"hpF":-2,"snF":-2,"px":28,"py":32,"to":-2,"hd":2,"shN":8,"faN":118,"shF":12,"faF":122},"gp":{"cx":54,"cy":52,"h":0,"ty":20,"grip":"rope"},"shadow":[29,10]},
+{"id":"bayesiancurl","name":"Curl bayesiano","group":"Biceps","view":"side","foot":"plant","muscle":{"prim":["bi"],"sec":["forearm"]},"prim":"Biceps","sec":"Antebrazos","gear":["cable"],"pose":{"hpN":2,"snN":2,"hpF":-2,"snF":-2,"px":30,"py":32,"to":-2,"hd":2,"shN":-30,"faN":10,"shF":-26,"faF":14},"poseB":{"hpN":2,"snN":2,"hpF":-2,"snF":-2,"px":30,"py":32,"to":-2,"hd":2,"shN":-30,"faN":110,"shF":-26,"faF":114},"gp":{"cx":7,"cy":30,"h":0,"ty":14,"grip":"none"},"shadow":[31,10]},
+{"id":"machinecurl","name":"Curl en maquina","group":"Biceps","view":"side","foot":"plant","muscle":{"prim":["bi"],"sec":["forearm"]},"prim":"Biceps","sec":"Antebrazos","gear":["preacher","machinelever"],"pose":{"hpN":88,"snN":4,"hpF":84,"snF":10,"px":27,"py":43.5,"to":-6,"hd":6,"shN":60,"faN":60,"shF":64,"faF":64},"poseB":{"hpN":88,"snN":4,"hpF":84,"snF":10,"px":27,"py":43.5,"to":-6,"hd":6,"shN":60,"faN":135,"shF":64,"faF":139},"gp":{"px":44,"py":40},"shadow":[33,13]},
+{"id":"skull","name":"Press frances","group":"Triceps","view":"side","foot":"plant","muscle":{"prim":["tri"],"sec":[]},"prim":"Triceps","sec":"-","gear":["benchflat","plate"],"pose":{"px":38,"py":40,"to":-90,"hpN":70,"snN":-12,"hpF":64,"snF":-16,"wrN":[17,33],"ebN":180,"wrF":[17.8,33.8],"ebF":180},"poseB":{"px":38,"py":40,"to":-90,"hpN":70,"snN":-12,"hpF":64,"snF":-16,"wrN":[21,26],"ebN":180,"wrF":[21.8,27],"ebF":180},"gp":{"off":4.4,"back":2.6,"fwd":5.0,"r":2.6},"shadow":[30,13]},
+{"id":"dbskull","name":"Press frances con mancuernas","group":"Triceps","view":"side","foot":"plant","muscle":{"prim":["tri"],"sec":[]},"prim":"Triceps","sec":"-","gear":["benchflat","db2"],"pose":{"px":38,"py":40,"to":-90,"hpN":70,"snN":-12,"hpF":64,"snF":-16,"wrN":[17.5,32.5],"ebN":180,"wrF":[18.4,33.6],"ebF":180},"poseB":{"px":38,"py":40,"to":-90,"hpN":70,"snN":-12,"hpF":64,"snF":-16,"wrN":[21.5,25.8],"ebN":180,"wrF":[22.2,27],"ebF":180},"gp":{"off":4.4,"back":2.6,"fwd":5.0,"vert":0},"shadow":[30,13]},
+{"id":"jmpress","name":"JM Press","group":"Triceps","view":"side","foot":"plant","muscle":{"prim":["tri"],"sec":["chest"]},"prim":"Triceps","sec":"Pectoral","gear":["benchflat","plate"],"pose":{"px":38,"py":40,"to":-90,"hpN":70,"snN":-12,"hpF":64,"snF":-16,"wrN":[20,31],"ebN":150,"wrF":[20.8,32.0],"ebF":150},"poseB":{"px":38,"py":40,"to":-90,"hpN":70,"snN":-12,"hpF":64,"snF":-16,"wrN":[23,26],"ebN":150,"wrF":[22.2,27.2],"ebF":150},"gp":{"off":4.4,"back":2.6,"fwd":5.0,"r":2.8},"shadow":[30,13]},
+{"id":"tatepress","name":"Tate press","group":"Triceps","view":"side","foot":"plant","muscle":{"prim":["tri"],"sec":[]},"prim":"Triceps","sec":"-","gear":["benchflat","db2"],"pose":{"px":38,"py":40,"to":-90,"hpN":70,"snN":-12,"hpF":64,"snF":-16,"wrN":[23,32],"ebN":140,"wrF":[21.8,33.0],"ebF":140},"poseB":{"px":38,"py":40,"to":-90,"hpN":70,"snN":-12,"hpF":64,"snF":-16,"wrN":[23.5,26],"ebN":140,"wrF":[22.3,27.2],"ebF":140},"gp":{"off":4.4,"back":2.6,"fwd":5.0,"vert":1},"shadow":[30,13]},
+{"id":"closegrip","name":"Press cerrado","group":"Triceps","view":"side","foot":"plant","muscle":{"prim":["tri"],"sec":["chest"]},"prim":"Triceps","sec":"Pectoral","gear":["benchflat","plate"],"pose":{"px":38,"py":40,"to":-90,"hpN":70,"snN":-12,"hpF":64,"snF":-16,"wrN":[23,27],"ebN":60,"wrF":[22.0,28.2],"ebF":60},"poseB":{"px":38,"py":40,"to":-90,"hpN":70,"snN":-12,"hpF":64,"snF":-16,"wrN":[23,33],"ebN":60,"wrF":[22,34],"ebF":60},"gp":{"off":4.4,"back":2.6,"fwd":5.0,"r":3.1},"shadow":[30,13]},
+{"id":"pushdown","name":"Extension en polea","group":"Triceps","view":"side","foot":"plant","muscle":{"prim":["tri"],"sec":[]},"prim":"Triceps","sec":"-","gear":["cable"],"pose":{"hpN":2,"snN":2,"hpF":-2,"snF":-2,"px":30,"py":32,"to":-2,"hd":2,"shN":8,"faN":110,"shF":12,"faF":114},"poseB":{"hpN":2,"snN":2,"hpF":-2,"snF":-2,"px":30,"py":32,"to":-2,"hd":2,"shN":8,"faN":20,"shF":12,"faF":24},"gp":{"cx":38,"cy":8,"h":1,"sy":26,"post":0,"grip":"bar"},"shadow":[31,10]},
+{"id":"ropepushdown","name":"Extension con cuerda","group":"Triceps","view":"side","foot":"plant","muscle":{"prim":["tri"],"sec":[]},"prim":"Triceps","sec":"-","gear":["cable"],"pose":{"hpN":2,"snN":2,"hpF":-2,"snF":-2,"px":30,"py":32,"to":-2,"hd":2,"shN":8,"faN":110,"shF":12,"faF":114},"poseB":{"hpN":2,"snN":2,"hpF":-2,"snF":-2,"px":30,"py":32,"to":-2,"hd":2,"shN":8,"faN":25,"shF":12,"faF":29},"gp":{"cx":38,"cy":8,"h":1,"sy":26,"post":0,"grip":"rope"},"shadow":[31,10]},
+{"id":"onearmpushdown","name":"Extension a una mano","group":"Triceps","view":"side","foot":"plant","muscle":{"prim":["tri"],"sec":[]},"prim":"Triceps","sec":"-","gear":["cable"],"pose":{"hpN":2,"snN":2,"hpF":-2,"snF":-2,"px":30,"py":32,"to":-2,"hd":2,"shN":8,"faN":110},"poseB":{"hpN":2,"snN":2,"hpF":-2,"snF":-2,"px":30,"py":32,"to":-2,"hd":2,"shN":8,"faN":22},"gp":{"cx":38,"cy":8,"h":1,"sy":26,"post":0,"grip":"none"},"shadow":[31,10]},
+{"id":"overheadtri","name":"Extension sobre la cabeza","group":"Triceps","view":"side","foot":"plant","muscle":{"prim":["tri"],"sec":[]},"prim":"Triceps","sec":"-","gear":["cable"],"pose":{"px":30,"py":34,"to":-2,"hd":4,"akN":[32,53.8],"kbN":90,"akF":[30.6,54.2],"kbF":90,"shN":175,"faN":250,"shF":179,"faF":254},"poseB":{"px":30,"py":38,"to":-2,"hd":4,"akN":[32,53.8],"kbN":90,"akF":[30.6,54.2],"kbF":90,"shN":155,"faN":180,"shF":159,"faF":184},"gp":{"cx":8,"cy":34,"h":1,"sy":40,"ty":18,"grip":"rope"},"shadow":[31,10]},
+{"id":"overheaddb","name":"Extension con mancuerna","group":"Triceps","view":"side","foot":"plant","muscle":{"prim":["tri"],"sec":[]},"prim":"Triceps","sec":"-","gear":["db"],"pose":{"px":30,"py":34,"to":-2,"hd":4,"akN":[32,53.8],"kbN":90,"akF":[30.6,54.2],"kbF":90,"shN":175,"faN":250,"shF":179,"faF":254},"poseB":{"px":30,"py":38,"to":-2,"hd":4,"akN":[32,53.8],"kbN":90,"akF":[30.6,54.2],"kbF":90,"shN":155,"faN":180,"shF":159,"faF":184},"gp":{"vert":0},"shadow":[31,10]},
+{"id":"kickbacktri","name":"Patada de triceps","group":"Triceps","view":"side","foot":"plant","muscle":{"prim":["tri"],"sec":[]},"prim":"Triceps","sec":"-","gear":["db"],"pose":{"px":26,"py":34,"to":55,"hd":-24,"akN":[28,53.8],"kbN":90,"akF":[26.6,54.2],"kbF":90,"shN":-125,"faN":-40},"poseB":{"px":26,"py":34,"to":55,"hd":-24,"akN":[28,53.8],"kbN":90,"akF":[26.6,54.2],"kbF":90,"shN":-125,"faN":-115},"gp":{"vert":0},"shadow":[28,12]},
+{"id":"benchdip","name":"Fondos en banco","group":"Triceps","view":"side","foot":"plant","muscle":{"prim":["tri"],"sec":["delt","chest"]},"prim":"Triceps","sec":"Deltoides, Pectoral","gear":["benchbox","fists"],"pose":{"px":32,"py":44,"to":-14,"hd":6,"akN":[50,53.8],"kbN":90,"akF":[48.6,54.2],"kbF":90,"wrN":[25.4,45],"ebN":-60,"hnN":0,"wrF":[24.8,44.8],"ebF":-60,"hnF":0},"poseB":{"px":32,"py":49,"to":-14,"hd":6,"akN":[50,53.8],"kbN":90,"akF":[48.6,54.2],"kbF":90,"wrN":[25.4,45],"ebN":-60,"hnN":0,"wrF":[24.8,44.8],"ebF":-60,"hnF":0},"gp":{"by":46,"bx":14,"bw":16},"shadow":[40,14]},
+{"id":"machinedip","name":"Fondos en maquina","group":"Triceps","view":"side","foot":"free","muscle":{"prim":["tri"],"sec":["chest","delt"]},"prim":"Triceps","sec":"Pectoral, Deltoides","gear":["dipbars"],"pose":{"px":30,"py":34,"to":12,"hd":-6,"wrN":[34,34],"ebN":-90,"wrF":[32.9,34.8],"ebF":-90,"hpN":-25,"snN":-55,"hpF":-30,"snF":-60},"poseB":{"px":30,"py":34,"to":12,"hd":-6,"wrN":[35,30],"ebN":-90,"wrF":[33.8,30.8],"ebF":-90,"hpN":-25,"snN":-55,"hpF":-30,"snF":-60},"footF":"free"},
+{"id":"diamondpushup","name":"Flexion diamante","group":"Triceps","view":"side","foot":"tiptoe","muscle":{"prim":["tri"],"sec":["chest"]},"prim":"Triceps","sec":"Pectoral","gear":["fists"],"pose":{"px":32.1,"py":45.7,"to":-63,"hd":30,"wrN":[19.5,55],"ebN":90,"hnN":0,"wrF":[19.0,54.7],"ebF":90,"hnF":0,"hpN":63,"snN":66,"hpF":59,"snF":68},"poseB":{"px":32.6,"py":47.6,"to":-66,"hd":30,"wrN":[19.5,55],"ebN":90,"hnN":0,"wrF":[19.0,54.7],"ebF":90,"hnF":0,"hpN":66,"snN":72,"hpF":62,"snF":76},"shadow":[34,14],"floorN":57,"floorF":57},
+{"id":"plank","name":"Plancha","group":"Core","view":"side","foot":"tiptoe","muscle":{"prim":["abs"],"sec":["delt","glute"]},"prim":"Abdomen","sec":"Deltoides, Gluteos","gear":["mat"],"pose":{"px":32,"py":50,"to":-72,"hd":30,"shN":25,"faN":90,"shF":29,"faF":94,"hpN":80,"snN":75,"hpF":76,"snF":78},"poseB":{"px":32,"py":50,"to":-72,"hd":30,"shN":25,"faN":90,"shF":29,"faF":94,"hpN":80,"snN":75,"hpF":76,"snF":78},"gp":{"x0":10,"w":48},"floorN":57,"floorF":57},
+{"id":"crunch","name":"Crunch","group":"Core","view":"side","foot":"plant","muscle":{"prim":["abs"],"sec":[]},"prim":"Abdomen","sec":"-","gear":["mat"],"pose":{"hpN":100,"snN":-70,"hpF":96,"snF":-74,"px":30,"py":52,"to":-84,"hd":8,"wrN":[12,40],"ebN":0,"wrF":[12.6,41],"ebF":0},"poseB":{"hpN":100,"snN":-70,"hpF":96,"snF":-74,"px":30,"py":52,"to":-60,"hd":20,"wrN":[12,40],"ebN":0,"wrF":[12.6,41],"ebF":0},"gp":{"x0":10,"w":44}},
+{"id":"situp","name":"Abdominales","group":"Core","view":"side","foot":"plant","muscle":{"prim":["abs"],"sec":["obli"]},"prim":"Abdomen","sec":"Oblicuos","gear":["mat"],"pose":{"hpN":100,"snN":-70,"hpF":96,"snF":-74,"px":30,"py":52,"to":-84,"hd":8,"wrN":[12,44],"ebN":0,"wrF":[12.6,45],"ebF":0},"poseB":{"hpN":100,"snN":-70,"hpF":96,"snF":-74,"px":30,"py":52,"to":-40,"hd":16,"wrN":[15,36],"ebN":0,"wrF":[15.6,37],"ebF":0},"gp":{"x0":10,"w":44}},
+{"id":"declinesitup","name":"Abdominales en banco declinado","group":"Core","view":"side","foot":"free","muscle":{"prim":["abs"],"sec":["obli"]},"prim":"Abdomen","sec":"Oblicuos","gear":["benchflat","ankhold"],"pose":{"px":32,"py":44,"to":-86,"hd":10,"wrN":[14,36],"ebN":0,"wrF":[14.6,37],"ebF":0,"hpN":110,"snN":120,"hpF":106,"snF":116},"poseB":{"px":32,"py":44,"to":-50,"hd":16,"wrN":[15,30],"ebN":0,"wrF":[15.6,31],"ebF":0,"hpN":110,"snN":120,"hpF":106,"snF":116},"gp":{"off":4.4,"back":2.0,"fwd":4.0},"footF":"free","shadow":[34,14]},
+{"id":"cablecrunch","name":"Crunch en polea","group":"Core","view":"side","foot":"free","muscle":{"prim":["abs"],"sec":["obli"]},"prim":"Abdomen","sec":"Oblicuos","gear":["cable"],"pose":{"px":30,"py":42,"to":6,"hd":-4,"wrN":[35,20],"ebN":90,"wrF":[34.2,21],"ebF":90,"hpN":-10,"snN":-90,"hpF":-14,"snF":-94},"poseB":{"px":30,"py":42,"to":40,"hd":-16,"wrN":[44,21],"ebN":90,"wrF":[43.2,22],"ebF":90,"hpN":-10,"snN":-90,"hpF":-14,"snF":-94},"gp":{"cx":52,"cy":8,"h":1,"sy":26,"ty":6,"grip":"rope"},"footF":"free","shadow":[26,12]},
+{"id":"russiantwist","name":"Giro ruso","group":"Core","view":"side","foot":"free","muscle":{"prim":["obli","abs"],"sec":[]},"prim":"Oblicuos, Abdomen","sec":"-","gear":["mat","plateheld"],"pose":{"px":30,"py":48,"to":-35,"hd":10,"wrN":[28,42],"ebN":0,"wrF":[27.2,42.8],"ebF":0,"hpN":120,"snN":150,"hpF":116,"snF":146},"poseB":{"px":30,"py":48,"to":-35,"hd":10,"wrN":[24,44],"ebN":0,"wrF":[23.2,44.8],"ebF":0,"hpN":120,"snN":150,"hpF":116,"snF":146},"gp":{"x0":12,"w":42,"dx":1.4,"ry":3.4},"footF":"free"},
+{"id":"legraise","name":"Elevacion de piernas","group":"Core","view":"side","foot":"free","muscle":{"prim":["abs"],"sec":["quads"]},"prim":"Abdomen","sec":"Cuadriceps","gear":["mat"],"pose":{"px":30,"py":52,"to":-88,"hd":10,"shN":90,"faN":90,"shF":94,"faF":94,"hpN":105,"snN":100,"hpF":101,"snF":96},"poseB":{"px":30,"py":52,"to":-88,"hd":10,"shN":90,"faN":90,"shF":94,"faF":94,"hpN":150,"snN":155,"hpF":146,"snF":151},"gp":{"x0":8,"w":44},"footF":"free"},
+{"id":"abwheel","name":"Rueda abdominal","group":"Core","view":"side","foot":"free","muscle":{"prim":["abs"],"sec":["lats","delt"]},"prim":"Abdomen","sec":"Dorsal ancho, Deltoides","gear":["mat","wheel"],"pose":{"px":30,"py":44,"to":60,"hd":-24,"wrN":[44,50],"ebN":90,"wrF":[43.2,50.8],"ebF":90,"hpN":-20,"snN":-95,"hpF":-24,"snF":-99},"poseB":{"px":30,"py":44,"to":60,"hd":-24,"wrN":[52,48],"ebN":90,"wrF":[51.2,48.8],"ebF":90,"hpN":-20,"snN":-95,"hpF":-24,"snF":-99},"gp":{"x0":8,"w":48},"footF":"free"},
+{"id":"machinecrunch","name":"Crunch en maquina","group":"Core","view":"side","foot":"plant","muscle":{"prim":["abs"],"sec":[]},"prim":"Abdomen","sec":"-","gear":["seatpad","machinelever"],"pose":{"px":26,"py":43.5,"to":-2,"hd":4,"wrN":[30,20],"ebN":90,"wrF":[29.4,21],"ebF":90,"hpN":88,"snN":4,"hpF":84,"snF":10},"poseB":{"px":26,"py":43.5,"to":24,"hd":-10,"wrN":[30,20],"ebN":90,"wrF":[29.4,21],"ebF":90,"hpN":88,"snN":4,"hpF":84,"snF":10},"gp":{"px":24,"py":16,"sw":10.2},"shadow":[32,13]},
+{"id":"woodchopper","name":"Lenador en polea","group":"Core","view":"front","foot":"plant","muscle":{"prim":["obli"],"sec":["abs","delt"]},"prim":"Oblicuos","sec":"Abdomen, Deltoides","gear":["cable"],"pose":{"px":32,"py":34,"to":8,"hd":6,"akN":[38,53.8],"kbN":90,"akF":[26,53.8],"kbF":-90,"shN":140,"faN":140,"shF":130,"faF":130},"poseB":{"px":32,"py":34,"to":8,"hd":6,"akN":[38,53.8],"kbN":90,"akF":[26,53.8],"kbF":-90,"shN":60,"faN":60,"shF":50,"faF":50},"gp":{"cx":6,"cy":10,"h":0,"ty":6,"grip":"none"},"shadow":[32,13]},
+{"id":"mountainclimber","name":"Escalador","group":"Core","view":"side","foot":"tiptoe","muscle":{"prim":["abs"],"sec":["quads","delt"]},"prim":"Abdomen","sec":"Cuadriceps, Deltoides","gear":["mat"],"pose":{"px":32,"py":46,"to":-72,"hd":30,"wrN":[15,55],"ebN":90,"wrF":[15.8,54.4],"ebF":90,"akN":[52,54.5],"kbN":-90,"hpF":-100,"snF":-40},"poseB":{"px":32,"py":46,"to":-72,"hd":30,"wrN":[15,55],"ebN":90,"wrF":[15.8,54.4],"ebF":90,"akN":[40,48],"kbN":-90,"hpF":75,"snF":70},"gp":{"x0":8,"w":50},"footF":"free","floorN":57},
+{"id":"bicyclecrunch","name":"Bicicleta","group":"Core","view":"side","foot":"free","muscle":{"prim":["obli"],"sec":["abs"]},"prim":"Oblicuos","sec":"Abdomen","gear":["mat"],"pose":{"px":30,"py":50,"to":-58,"hd":18,"wrN":[13,38],"ebN":90,"wrF":[13.6,39],"ebF":90,"hpN":105,"snN":100,"hpF":170,"snF":20},"poseB":{"px":30,"py":50,"to":-58,"hd":18,"wrN":[13,38],"ebN":90,"wrF":[13.6,39],"ebF":90,"hpN":170,"snN":20,"hpF":105,"snF":100},"gp":{"x0":10,"w":46},"footF":"free"},
+{"id":"sideplank","name":"Plancha lateral","group":"Core","view":"side","foot":"plant","muscle":{"prim":["obli"],"sec":["abs","delt"]},"prim":"Oblicuos","sec":"Abdomen, Deltoides","gear":["mat"],"pose":{"px":29.6,"py":50.6,"to":-81,"hd":0,"shN":8,"faN":90,"hnN":0,"shF":175,"faF":175,"hpN":81,"snN":81,"hpF":79,"snF":79},"poseB":{"px":29.6,"py":50.6,"to":-81,"hd":0,"shN":8,"faN":90,"hnN":0,"shF":175,"faF":175,"hpN":81,"snN":81,"hpF":79,"snF":79},"gp":{"x0":4,"w":52}},
+{"id":"deadbug","name":"Dead bug","group":"Core","view":"side","foot":"free","muscle":{"prim":["abs"],"sec":["quads"]},"prim":"Abdomen","sec":"Cuadriceps","gear":["mat"],"pose":{"px":31,"py":52,"to":-88,"hd":10,"shN":180,"faN":180,"shF":-140,"faF":-150,"hpN":180,"snN":90,"hpF":95,"snF":92},"poseB":{"px":31,"py":52,"to":-88,"hd":10,"shN":-140,"faN":-150,"shF":180,"faF":180,"hpN":95,"snN":92,"hpF":180,"snF":90},"gp":{"x0":4,"w":52},"footF":"free"},
+{"id":"birddog","name":"Bird dog","group":"Core","view":"side","foot":"free","muscle":{"prim":["abs","lowback"],"sec":["glute"]},"prim":"Abdomen, Zona lumbar","sec":"Gluteos","gear":["mat"],"pose":{"px":26,"py":43,"to":70,"hd":-20,"shN":95,"faN":95,"shF":10,"faF":10,"hpN":-95,"snN":-93,"hpF":2,"snF":-92},"poseB":{"px":26,"py":43,"to":70,"hd":-20,"shN":10,"faN":10,"shF":95,"faF":95,"hpN":2,"snN":-92,"hpF":-95,"snF":-93},"gp":{"x0":4,"w":54},"footF":"free"}
+];
+const LAB=g=>g==='Gluteos'?'Gl\u00fateos':g==='Biceps'?'B\u00edceps':g==='Triceps'?'Tr\u00edceps':g;
+let zona=true, showGrid=false, filt='Todos';
+function isDark(){
+  return getComputedStyle(document.documentElement).getPropertyValue('--is-dark').trim()==='1';
+}
+const cat=document.getElementById('cat');
+let cards=[];
+function paint(cv,ex,which){
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  const w=Math.max(60,cv.clientWidth||120);
+  const px=Math.round(w*dpr);
+  if(cv.width!==px){cv.width=px;cv.height=px;}
+  const ctx=cv.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  renderFrame(ctx,w,ex,isDark(),zona,showGrid,which);
+}
+function drawCard(c){
+  paint(c.a,c.ex,0);
+  if(c.b)paint(c.b,c.ex,1);
+  c.drawn=true;
+}
+function pump(){
+  const vh=window.innerHeight||800;
+  let budget=24;
+  for(let i=0;i<cards.length&&budget>0;i++){
+    const c=cards[i];
+    if(c.drawn)continue;
+    const r=c.a.getBoundingClientRect();
+    if(r.bottom<-900||r.top>vh+900)continue;
+    drawCard(c);budget--;
+  }
+}
+let pumpQ=null;
+function schedulePump(){
+  if(pumpQ)return;
+  pumpQ=setTimeout(function(){pumpQ=null;pump();},0);
+}
+window.addEventListener('scroll',schedulePump,{passive:true});
+window.addEventListener('resize',schedulePump);
+setInterval(schedulePump,600);
+function buildCat(){
+  cat.textContent='';
+  cards=[];
+  GROUPS.forEach(function(g){
+    if(filt!=='Todos'&&filt!==g)return;
+    const list=EX.filter(function(e){return e.group===g;});
+    const sec=document.createElement('section');
+    const h=document.createElement('div');h.className='ghead';
+    const h2=document.createElement('h2');h2.textContent=LAB(g);
+    const cn=document.createElement('span');cn.className='gcount';cn.textContent=list.length+' ejercicios';
+    h.appendChild(h2);h.appendChild(cn);sec.appendChild(h);
+    const grid=document.createElement('div');grid.className='grid';
+    list.forEach(function(ex,i){
+      const b=document.createElement('button');b.className='card';b.type='button';
+      const iso=JSON.stringify(ex.pose)===JSON.stringify(ex.poseB||ex.pose);
+      const pair=document.createElement('div');pair.className='pair';
+      if(iso)pair.style.gridTemplateColumns='1fr';
+      function cell(lab,first){
+        const wrap=document.createElement('div');wrap.className='cvwrap';
+        const cv=document.createElement('canvas');cv.width=8;cv.height=8;
+        cv.style.aspectRatio='1 / 1';
+        wrap.appendChild(cv);
+        if(first){
+          const num=document.createElement('span');num.className='num';
+          num.textContent=String(i+1).padStart(2,'0');
+          wrap.appendChild(num);
+        }
+        const st=document.createElement('span');st.className='step';st.textContent=lab;
+        wrap.appendChild(st);
+        pair.appendChild(wrap);return cv;
+      }
+      const cvA=cell(iso?'Posicion':'Inicio',true), cvB=iso?null:cell('Fin',false);
+      const nm=document.createElement('div');nm.className='nm';nm.textContent=ex.name;
+      const mu=document.createElement('div');mu.className='mu';
+      const dot=document.createElement('span');dot.className='dot';
+      const tx=document.createElement('span');tx.textContent=ex.prim;
+      mu.appendChild(dot);mu.appendChild(tx);
+      b.appendChild(pair);b.appendChild(nm);b.appendChild(mu);
+      b.addEventListener('click',function(){openDlg(ex,g,i+1);});
+      grid.appendChild(b);
+      cards.push({a:cvA,b:cvB,ex:ex,drawn:false});
+    });
+    sec.appendChild(grid);cat.appendChild(sec);
+  });
+  pump();schedulePump();
+}
+function redrawAll(){cards.forEach(function(c){if(c.drawn)drawCard(c);});}
+const chips=document.getElementById('chips');
+const gchips=[];
+['Todos'].concat(GROUPS).forEach(function(g){
+  const b=document.createElement('button');
+  b.className='chip';b.type='button';b.textContent=g==='Todos'?'Todos':LAB(g);
+  b.setAttribute('aria-pressed',g===filt?'true':'false');
+  b.addEventListener('click',function(){
+    filt=g;
+    gchips.forEach(function(x){x.setAttribute('aria-pressed','false');});
+    b.setAttribute('aria-pressed','true');
+    buildCat();
+  });
+  chips.appendChild(b);gchips.push(b);
+});
+const sp=document.createElement('span');sp.className='spacer';chips.appendChild(sp);
+function mkTog(label,init,fn){
+  const l=document.createElement('label');l.className='tog';
+  const i=document.createElement('input');i.type='checkbox';i.checked=init;
+  i.addEventListener('change',function(){fn(i.checked);});
+  l.appendChild(i);l.appendChild(document.createTextNode(label));
+  chips.appendChild(l);
+}
+mkTog('M\u00fasculos trabajados',true,function(v){zona=v;redrawAll();drawDlg();});
+mkTog('Cuadr\u00edcula',false,function(v){showGrid=v;redrawAll();drawDlg();});
+const dlg=document.getElementById('dlg');
+const dcvA=document.getElementById('dcvA'),dcvB=document.getElementById('dcvB');
+let dEx=null;
+function drawDlg(){
+  if(!dEx||!dlg.open)return;
+  const iso=JSON.stringify(dEx.pose)===JSON.stringify(dEx.poseB||dEx.pose);
+  const wrapB=dcvB.parentElement, pair=wrapB.parentElement;
+  wrapB.style.display=iso?'none':'';
+  pair.style.gridTemplateColumns=iso?'1fr':'1fr 1fr';
+  pair.firstElementChild.querySelector('.step').textContent=iso?'Posicion':'Inicio';
+  paint(dcvA,dEx,0);
+  if(!iso)paint(dcvB,dEx,1);
+}
+function openDlg(ex,g,n){
+  dEx=ex;
+  document.getElementById('dnm').textContent=ex.name;
+  document.getElementById('did').textContent=LAB(g).toUpperCase()+' \u00b7 '+String(n).padStart(2,'0')+'  \u2014  '+ex.id;
+  document.getElementById('dp').textContent='Principal: '+ex.prim;
+  document.getElementById('ds').textContent='Secundario: '+ex.sec;
+  dlg.showModal();
+  setTimeout(drawDlg,0);
+}
+document.getElementById('dclose').addEventListener('click',function(){dlg.close();});
+dlg.addEventListener('click',function(e){if(e.target===dlg)dlg.close();});
+const mq=window.matchMedia('(prefers-color-scheme: dark)');
+let cur=isDark();
+function themeCheck(){const d=isDark();if(d!==cur){cur=d;redrawAll();drawDlg();}}
+if(mq.addEventListener)mq.addEventListener('change',function(){setTimeout(themeCheck,40);});
+new MutationObserver(function(){setTimeout(themeCheck,40);})
+  .observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','class','style']});
+setInterval(themeCheck,900);
+let rt;window.addEventListener('resize',function(){
+  clearTimeout(rt);rt=setTimeout(function(){redrawAll();drawDlg();},160);
+});
+buildCat();
+window.__forja={EX:EX,render:renderFrame,solve:solve};
+
+})();
+</script>
