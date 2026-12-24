@@ -52,6 +52,8 @@ import com.jotam.mispasos.R
 import com.jotam.mispasos.data.Prefs
 import com.jotam.mispasos.data.StepDao
 import com.jotam.mispasos.data.StepDatabase
+import com.jotam.mispasos.data.countedDays
+import com.jotam.mispasos.data.countedMonths
 import com.jotam.mispasos.data.UserProfile
 import com.jotam.mispasos.data.stepsToKcal
 import com.jotam.mispasos.data.stepsToKm
@@ -129,8 +131,13 @@ fun ReportsScreen(contentPadding: PaddingValues) {
     val profile by prefs.userProfileFlow
         .collectAsStateWithLifecycle(initialValue = prefs.userProfile)
 
-    val report by produceState<ReportData?>(null, period, offset, allSteps, goal, locale) {
-        value = withContext(Dispatchers.IO) { loadReport(dao, period, offset, goal, locale) }
+    val todayEpoch = rememberTodayEpoch()
+    val report by produceState<ReportData?>(
+        null, period, offset, allSteps, goal, locale, todayEpoch
+    ) {
+        value = withContext(Dispatchers.IO) {
+            loadReport(dao, period, offset, goal, locale, LocalDate.ofEpochDay(todayEpoch))
+        }
     }
 
     Column(
@@ -212,6 +219,16 @@ fun ReportsScreen(contentPadding: PaddingValues) {
                 )
                 Spacer(Modifier.height(12.dp))
                 val showGoal = metric == 0 && (period == 1 || period == 2)
+                // Lo que TalkBack lee en cada barra: "Lun 6 jul: 8.200 pasos, meta cumplida"
+                val stepsWord = stringResource(R.string.today_steps)
+                val goalMet = stringResource(R.string.chart_goal_met)
+                val barDescriptions = report?.let { r ->
+                    r.values.mapIndexed { i, v ->
+                        r.prefixes[i] + ": " + metricFormat(v, metric, locale, profile) +
+                            (if (metric == 0) " $stepsWord" else "") +
+                            (if (showGoal && v >= goal) ", $goalMet" else "")
+                    }
+                }
                 BarChart(
                     values = report?.values ?: emptyList(),
                     labels = report?.labels ?: emptyList(),
@@ -222,6 +239,7 @@ fun ReportsScreen(contentPadding: PaddingValues) {
                     starOnGoal = showGoal,
                     bubbleTexts = report?.values?.map { metricFormat(it, metric, locale, profile) },
                     onBarTap = { selectedBar = if (selectedBar == it) null else it },
+                    barDescriptions = barDescriptions,
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(220.dp)
@@ -303,7 +321,7 @@ fun ReportsScreen(contentPadding: PaddingValues) {
 
     if (showAddWalk) {
         AddWalkSheet(
-            initialDay = if (period == 0) LocalDate.now().plusDays(offset.toLong()).toEpochDay()
+            initialDay = if (period == 0) todayEpoch + offset
                          else null,
             initialMin = if (period == 0) selectedBar?.let { it * 60 } else null
         ) { showAddWalk = false }
@@ -380,9 +398,10 @@ private suspend fun loadReport(
     period: Int,
     offset: Int,
     goal: Int,
-    locale: Locale
+    locale: Locale,
+    today: LocalDate
 ): ReportData {
-    val today = LocalDate.now()
+    val firstDay = dao.firstDayWithSteps()
 
     fun String.cap() =
         replaceFirstChar { if (it.isLowerCase()) it.titlecase(locale) else it.toString() }
@@ -414,7 +433,9 @@ private suspend fun loadReport(
                 .associate { it.day to it.steps }
             val values = days.map { totals[it.toEpochDay()] ?: 0L }
             val total = values.sum()
-            val elapsed = if (offset == 0) today.dayOfWeek.value else 7
+            val elapsed = countedDays(
+                days.first().toEpochDay(), days.last().toEpochDay(), today.toEpochDay(), firstDay
+            )
             ReportData(
                 values = values,
                 labels = days.map { it.dayOfWeek.getDisplayName(TextStyle.NARROW, locale) },
@@ -431,13 +452,15 @@ private suspend fun loadReport(
             )
         }
         2 -> { // Mes: un día por barra
-            val month = YearMonth.now().plusMonths(offset.toLong())
+            val month = YearMonth.from(today).plusMonths(offset.toLong())
             val days = (1..month.lengthOfMonth()).map { month.atDay(it) }
             val totals = dao.dailyTotals(days.first().toEpochDay(), days.last().toEpochDay())
                 .associate { it.day to it.steps }
             val values = days.map { totals[it.toEpochDay()] ?: 0L }
             val total = values.sum()
-            val elapsed = if (offset == 0) today.dayOfMonth else days.size
+            val elapsed = countedDays(
+                days.first().toEpochDay(), days.last().toEpochDay(), today.toEpochDay(), firstDay
+            )
             ReportData(
                 values = values,
                 labels = days.map { d ->
@@ -462,7 +485,7 @@ private suspend fun loadReport(
             }
             val values = perMonth.toList()
             val total = values.sum()
-            val elapsed = if (offset == 0) today.monthValue else 12
+            val elapsed = countedMonths(year, today, firstDay)
             ReportData(
                 values = values,
                 labels = (1..12).map { Month.of(it).getDisplayName(TextStyle.NARROW, locale) },

@@ -56,7 +56,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.jotam.mispasos.BuildConfig
 import com.jotam.mispasos.R
 import com.jotam.mispasos.data.Prefs
+import com.jotam.mispasos.widget.WidgetUpdater
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import java.util.Locale
 import kotlin.math.roundToInt
 
@@ -71,6 +74,10 @@ fun SettingsScreen(contentPadding: PaddingValues) {
         .collectAsStateWithLifecycle(initialValue = prefs.goalDistanceM)
     val goalType by prefs.goalTypeFlow.collectAsStateWithLifecycle(initialValue = prefs.goalType)
     val goalPeriod by prefs.goalPeriodFlow.collectAsStateWithLifecycle(initialValue = prefs.goalPeriod)
+    // Los widgets muestran la meta: se redibujan al cambiarla, sin esperar pasos
+    LaunchedEffect(goal, goalDistance, goalType, goalPeriod) {
+        withContext(Dispatchers.IO) { WidgetUpdater.update(context) }
+    }
     val themeMode by prefs.themeModeFlow.collectAsStateWithLifecycle(initialValue = prefs.themeMode)
 
     Column(
@@ -203,6 +210,9 @@ fun SettingsScreen(contentPadding: PaddingValues) {
         }
 
         Spacer(Modifier.height(12.dp))
+        SectionCard(stringResource(R.string.backup_title)) { BackupSection() }
+
+        Spacer(Modifier.height(12.dp))
         SectionCard(stringResource(R.string.about_title)) {
             Text(
                 stringResource(R.string.about_body),
@@ -223,30 +233,33 @@ fun SettingsScreen(contentPadding: PaddingValues) {
                     }
                 }
             )
-            Text(
-                stringResource(R.string.exfig_credit),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.clickable {
-                    runCatching {
-                        context.startActivity(
-                            Intent(Intent.ACTION_VIEW, Uri.parse("https://everkinetic.com"))
-                        )
+            // Créditos de los dibujos de Entreno: solo si van dentro de la app
+            if (BuildConfig.WORKOUT_ENABLED) {
+                Text(
+                    stringResource(R.string.exfig_credit),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.clickable {
+                        runCatching {
+                            context.startActivity(
+                                Intent(Intent.ACTION_VIEW, Uri.parse("https://everkinetic.com"))
+                            )
+                        }
                     }
-                }
-            )
-            Text(
-                stringResource(R.string.musfig_credit),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.clickable {
-                    runCatching {
-                        context.startActivity(
-                            Intent(Intent.ACTION_VIEW, Uri.parse("https://wger.de"))
-                        )
+                )
+                Text(
+                    stringResource(R.string.musfig_credit),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.clickable {
+                        runCatching {
+                            context.startActivity(
+                                Intent(Intent.ACTION_VIEW, Uri.parse("https://wger.de"))
+                            )
+                        }
                     }
-                }
-            )
+                )
+            }
             Text(
                 stringResource(R.string.about_version, BuildConfig.VERSION_NAME),
                 style = MaterialTheme.typography.labelMedium,

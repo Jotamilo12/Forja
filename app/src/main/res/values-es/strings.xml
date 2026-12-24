@@ -88,7 +88,7 @@
     <string name="widget_stats_desc">Pasos, distancia, calorías y tiempo</string>
     <string name="w_steps_today">pasos hoy</string>
     <string name="widget_percent_label">Porcentaje de la meta</string>
-    <string name="widget_percent_desc">Porcentaje gigante de tu meta diaria</string>
+    <string name="widget_percent_desc">Porcentaje gigante de tu meta</string>
     <string name="widget_ring_label">Anillo de progreso</string>
     <string name="widget_ring_desc">Anillo circular con los pasos de hoy</string>
     <string name="widget_week_label">Anillos de la semana</string>
@@ -499,4 +499,24 @@
     <string name="notif_channel">Conteo de pasos</string>
     <string name="notif_running">Contando tus pasos</string>
     <string name="notif_steps_today">%1$s pasos hoy</string>
+
+    <string name="permission_blocked_body">Android ya no vuelve a preguntar por este permiso. Abre los ajustes de la app, entra en Permisos y permite Actividad física.</string>
+    <string name="permission_open_settings">Abrir ajustes</string>
+    <string name="chart_goal_met">meta cumplida</string>
+    <string name="widget_average_of">Promedio %1$s de %2$s</string>
+    <string name="walk_ends_in_future">Esa caminata terminaría después de ahora. Elige una hora más temprana o una distancia menor.</string>
+    <string name="backup_title">Copia de seguridad</string>
+    <string name="backup_body">Guarda en un archivo tus pasos, caminatas, sueño, peso, calorías, entrenos antiguos y perfil, y recupéralos cuando los necesites. El archivo incluye tu ubicación aproximada: guárdalo en un lugar privado.</string>
+    <string name="backup_export">Exportar</string>
+    <string name="backup_import">Importar</string>
+    <string name="backup_export_ok">Copia guardada.</string>
+    <string name="backup_export_error">No pude guardar la copia. Prueba en otra carpeta.</string>
+    <string name="backup_import_ok">Listo. Tu historial está de vuelta.</string>
+    <string name="backup_import_error">No pude importar la copia. Tus datos siguen igual.</string>
+    <string name="backup_not_a_backup">Ese archivo no es una copia de Forja. Tus datos siguen igual.</string>
+    <string name="backup_newer">Esa copia es de una versión más nueva de Forja. Actualiza la app primero. Tus datos siguen igual.</string>
+    <string name="backup_damaged">Esa copia está dañada o incompleta. Tus datos siguen igual.</string>
+    <string name="backup_replace_title">¿Reemplazar tus datos?</string>
+    <string name="backup_replace_body">Copia del %1$s. Días con pasos: %2$s.\n\nReemplaza todo lo que Forja tiene ahora: historial y perfil. No se puede deshacer. Si tienes dudas, cancela y exporta antes una copia.</string>
+    <string name="backup_replace_confirm">Reemplazar</string>
 </resources>

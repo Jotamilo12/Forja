@@ -61,7 +61,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -185,16 +184,20 @@ fun ForYouScreen(contentPadding: PaddingValues) {
     val sleepAutoOn = sleepState.first
     val sleepAutoDetected = sleepState.second
 
-    val sun = remember(profile.lat, profile.lon) {
+    // Cambia solo al pasar la medianoche y al volver a la app: esta pestaña puede
+    // quedar abierta de un día para otro.
+    val todayEpoch = rememberTodayEpoch()
+    val today = remember(todayEpoch) { LocalDate.ofEpochDay(todayEpoch) }
+
+    val sun = remember(profile.lat, profile.lon, todayEpoch) {
         val lat = profile.lat
         val lon = profile.lon
-        if (lat != null && lon != null) Sun.sunriseSunset(lat, lon, LocalDate.now()) else null
+        if (lat != null && lon != null) Sun.sunriseSunset(lat, lon, today) else null
     }
     val recs = remember(profile.age, sun) { buildRecs(profile.age, sun?.first) }
 
-    val avg30 by produceState(initialValue = 0L, Unit) {
-        val today = LocalDate.now().toEpochDay()
-        val days = dao.dailyTotals(today - 29, today).filter { it.steps > 0 }
+    val avg30 by produceState(initialValue = 0L, todayEpoch) {
+        val days = dao.dailyTotals(todayEpoch - 29, todayEpoch).filter { it.steps > 0 }
         value = if (days.isEmpty()) 0L else days.sumOf { it.steps } / days.size
     }
 
@@ -281,8 +284,7 @@ fun ForYouScreen(contentPadding: PaddingValues) {
         prefs.wakeMinutes = w
         prefs.sleepBedWakeAuto = false
         scope.launch {
-            val today = LocalDate.now().toEpochDay()
-            dao.nightAt(today)?.let {
+            dao.nightAt(LocalDate.now().toEpochDay())?.let {
                 dao.upsertNight(
                     it.copy(bedMin = b, wakeMin = w, durMin = sleepDuration(b, w), auto = false)
                 )
@@ -313,12 +315,11 @@ fun ForYouScreen(contentPadding: PaddingValues) {
 
     // ---- Datos de hoy. Se leen aquí arriba porque los comparten el resumen
     // del día y las tarjetas de más abajo; una sola consulta por cosa. ----
-    val today = remember { LocalDate.now() }
-    val todayFlow = remember { dao.totalForDay(today.toEpochDay()) }
+    val todayFlow = remember(todayEpoch) { dao.totalForDay(todayEpoch) }
     val todaySteps by todayFlow.collectAsStateWithLifecycle(initialValue = 0L)
 
-    val weekStart = remember { today.minusDays(6) }
-    val nightsFlow = remember {
+    val weekStart = remember(todayEpoch) { today.minusDays(6) }
+    val nightsFlow = remember(todayEpoch) {
         dao.nightsBetween(weekStart.toEpochDay(), weekStart.toEpochDay() + 6)
     }
     val nights by nightsFlow.collectAsStateWithLifecycle(initialValue = emptyList())
@@ -327,8 +328,8 @@ fun ForYouScreen(contentPadding: PaddingValues) {
     val lastNight = nights.lastOrNull()
 
     // Entrenamiento de los últimos 7 días: series por grupo y días distintos
-    val gymWeek by produceState(initialValue = emptyMap<String, Int>() to 0, Unit) {
-        val from = LocalDate.now().toEpochDay() - 6
+    val gymWeek by produceState(initialValue = emptyMap<String, Int>() to 0, todayEpoch) {
+        val from = todayEpoch - 6
         val sets = gymDao?.allDoneSets()?.filter { it.day >= from }.orEmpty()
         value = sets.groupingBy { it.grp }.eachCount() to sets.map { it.day }.distinct().size
     }
@@ -358,9 +359,11 @@ fun ForYouScreen(contentPadding: PaddingValues) {
 
     // ---- Balance de kcal por fecha ----
     // Lo comido cada día contra lo que gastaste ESE día, no contra el promedio.
-    val todayEpoch = today.toEpochDay()
     var balRange by rememberSaveable { mutableIntStateOf(14) }
-    var balDay by rememberSaveable { mutableLongStateOf(todayEpoch) }
+    // Día elegido para anotar; null = hoy, sea cual sea hoy. Guardar la fecha
+    // hacía que a la mañana siguiente "hoy" escribiera encima de lo de ayer.
+    var balChoice by rememberSaveable { mutableStateOf<Long?>(null) }
+    val balDay = balChoice?.takeIf { it in todayEpoch - 6..todayEpoch } ?: todayEpoch
     val balFrom = todayEpoch - balRange + 1
     val intakesFlow = remember(balFrom) { dao.intakesFrom(balFrom) }
     val intakeRows by intakesFlow.collectAsStateWithLifecycle(initialValue = emptyList())
@@ -1231,7 +1234,7 @@ fun ForYouScreen(contentPadding: PaddingValues) {
                             selected = balDay == e,
                             logged = intakeByDay.containsKey(e),
                             modifier = Modifier.weight(1f)
-                        ) { balDay = e }
+                        ) { balChoice = e.takeIf { it != todayEpoch } }
                     }
                 }
 

@@ -88,7 +88,7 @@
     <string name="widget_stats_desc">Steps, distance, calories and time</string>
     <string name="w_steps_today">steps today</string>
     <string name="widget_percent_label">Goal percent</string>
-    <string name="widget_percent_desc">Big percentage of your daily goal</string>
+    <string name="widget_percent_desc">Big percentage of your goal</string>
     <string name="widget_ring_label">Progress ring</string>
     <string name="widget_ring_desc">Circular ring with today\'s steps</string>
     <string name="widget_week_label">Week rings</string>
@@ -499,4 +499,24 @@
     <string name="notif_channel">Step counting</string>
     <string name="notif_running">Counting your steps</string>
     <string name="notif_steps_today">%1$s steps today</string>
+
+    <string name="permission_blocked_body">Android won\'t ask for this permission again. Open the app settings, tap Permissions and allow Physical activity.</string>
+    <string name="permission_open_settings">Open settings</string>
+    <string name="chart_goal_met">goal met</string>
+    <string name="widget_average_of">Average %1$s of %2$s</string>
+    <string name="walk_ends_in_future">That walk would end later than now. Pick an earlier time or a shorter distance.</string>
+    <string name="backup_title">Backup</string>
+    <string name="backup_body">Save your steps, walks, sleep, weight, calories, old workouts and profile to a file, and bring them back whenever you need. The file includes your approximate location, so keep it somewhere private.</string>
+    <string name="backup_export">Export</string>
+    <string name="backup_import">Import</string>
+    <string name="backup_export_ok">Backup saved.</string>
+    <string name="backup_export_error">I couldn\'t save the backup. Try another folder.</string>
+    <string name="backup_import_ok">Done. Your history is back.</string>
+    <string name="backup_import_error">I couldn\'t import the backup. Your data hasn\'t changed.</string>
+    <string name="backup_not_a_backup">That file isn\'t a Forja backup. Your data hasn\'t changed.</string>
+    <string name="backup_newer">That backup is from a newer version of Forja. Update the app first. Your data hasn\'t changed.</string>
+    <string name="backup_damaged">That backup is damaged or incomplete. Your data hasn\'t changed.</string>
+    <string name="backup_replace_title">Replace your data?</string>
+    <string name="backup_replace_body">Backup from %1$s. Days with steps: %2$s.\n\nIt replaces everything Forja has now: history and profile. This can\'t be undone. If you\'re not sure, cancel and export a backup first.</string>
+    <string name="backup_replace_confirm">Replace</string>
 </resources>

@@ -13,6 +13,9 @@ val keystoreProps = Properties().apply {
     if (file.exists()) file.inputStream().use { load(it) }
 }
 
+// Entreno se retiró en la 3.27; Forja conserva su identidad y sus datos.
+val workoutEnabled = false
+
 android {
     namespace = "com.jotam.mispasos"
     compileSdk = 35
@@ -21,10 +24,9 @@ android {
         applicationId = "com.jotam.mispasos"
         minSdk = 26
         targetSdk = 35
-        versionCode = 66
-        versionName = "3.28"
-        // Forja conserva su identidad y datos; Entreno se retiró a petición del usuario.
-        buildConfigField("boolean", "WORKOUT_ENABLED", "false")
+        versionCode = 67
+        versionName = "3.29"
+        buildConfigField("boolean", "WORKOUT_ENABLED", "$workoutEnabled")
     }
 
     signingConfigs {
@@ -66,6 +68,14 @@ android {
         buildConfig = true
     }
 
+    if (!workoutEnabled) {
+        // Los dibujos de Entreno siguen en el proyecto, pero sin esa pestaña no
+        // pintan nada en el APK. Delante van las exclusiones normales de Android.
+        androidResources.ignoreAssetsPattern =
+            "!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~:" +
+                "!<dir>exfig:!<dir>musfig"
+    }
+
     lint {
         // Falso positivo conocido de la regla de Compose: todos los
         // produceState del proyecto sí asignan `value` en la lambda.
@@ -90,4 +100,6 @@ dependencies {
     implementation("androidx.room:room-runtime:2.6.1")
     implementation("androidx.room:room-ktx:2.6.1")
     ksp("androidx.room:room-compiler:2.6.1")
+
+    testImplementation("junit:junit:4.13.2")
 }

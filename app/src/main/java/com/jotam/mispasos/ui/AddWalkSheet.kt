@@ -38,7 +38,6 @@ import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -51,6 +50,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.jotam.mispasos.R
 import com.jotam.mispasos.data.ManualWalk
@@ -59,6 +59,9 @@ import com.jotam.mispasos.data.StepDatabase
 import com.jotam.mispasos.data.metersToSteps
 import com.jotam.mispasos.data.stepsToKm
 import com.jotam.mispasos.data.strideMetersOf
+import com.jotam.mispasos.data.walkEndsInFuture
+import com.jotam.mispasos.data.walkMinutes
+import com.jotam.mispasos.data.walkStart
 import com.jotam.mispasos.widget.WidgetUpdater
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -66,6 +69,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import java.text.NumberFormat
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -119,13 +123,18 @@ fun AddWalkSheet(
     val recent by remember { dao.recentManualWalks(10) }
         .collectAsStateWithLifecycle(initialValue = emptyList())
 
-    val today = remember { LocalDate.now().toEpochDay() }
-    val now = remember { LocalTime.now() }
+    var now by remember { mutableStateOf(LocalDateTime.now()) }
+    LifecycleResumeEffect(Unit) {
+        now = LocalDateTime.now()
+        onPauseOrDispose { }
+    }
+    val today = now.toLocalDate().toEpochDay()
 
     var unit by remember { mutableIntStateOf(UNIT_KM) }
     var amount by remember { mutableStateOf("") }
-    var day by remember { mutableLongStateOf((initialDay ?: today).coerceAtMost(today)) }
-    var startMin by remember { mutableIntStateOf(initialMin ?: (now.hour * 60 + now.minute)) }
+    // Lo que el usuario eligió; null = aún no, y se propone a partir de la duración
+    var chosenDay by remember { mutableStateOf(initialDay?.takeIf { it < today }) }
+    var chosenMin by remember { mutableStateOf(initialMin) }
     var showTimePicker by remember { mutableStateOf(false) }
     var showDatePicker by remember { mutableStateOf(false) }
 
@@ -140,6 +149,11 @@ fun AddWalkSheet(
         else -> metersToSteps(meters, profile)
     }.coerceIn(0L, MAX_MANUAL_STEPS)
     val minutes = ((steps + Prefs.CADENCE_STEPS_PER_MIN - 1) / Prefs.CADENCE_STEPS_PER_MIN).toInt()
+
+    val start = walkStart(now, if (steps > 0L) walkMinutes(steps) else 0, chosenDay, chosenMin)
+    val day = start.day
+    val startMin = start.startMin
+    val endsInFuture = steps > 0L && walkEndsInFuture(start, walkMinutes(steps), now)
 
     val timeFmt = remember(locale) {
         DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale)
@@ -258,7 +272,7 @@ fun AddWalkSheet(
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilterChip(
                     selected = day == today,
-                    onClick = { day = today },
+                    onClick = { chosenDay = today },
                     label = {
                         Text(
                             stringResource(R.string.walk_today),
@@ -270,7 +284,7 @@ fun AddWalkSheet(
                 )
                 FilterChip(
                     selected = day == today - 1,
-                    onClick = { day = today - 1 },
+                    onClick = { chosenDay = today - 1 },
                     label = {
                         Text(
                             stringResource(R.string.walk_yesterday),
@@ -300,6 +314,14 @@ fun AddWalkSheet(
                 Spacer(Modifier.size(8.dp))
                 Text(stringResource(R.string.walk_start_at, timeText(startMin)))
             }
+            if (endsInFuture) {
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    stringResource(R.string.walk_ends_in_future),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error
+                )
+            }
 
             Spacer(Modifier.height(18.dp))
             Button(
@@ -317,7 +339,7 @@ fun AddWalkSheet(
                     }
                     onDismiss()
                 },
-                enabled = steps > 0L,
+                enabled = steps > 0L && !endsInFuture,
                 modifier = Modifier.fillMaxWidth()
             ) { Text(stringResource(R.string.walk_add)) }
 
@@ -393,7 +415,7 @@ fun AddWalkSheet(
             text = { TimeInput(state = timeState) },
             confirmButton = {
                 TextButton(onClick = {
-                    startMin = timeState.hour * 60 + timeState.minute
+                    chosenMin = timeState.hour * 60 + timeState.minute
                     showTimePicker = false
                 }) { Text(stringResource(R.string.save_lbl)) }
             },
@@ -413,7 +435,7 @@ fun AddWalkSheet(
                 TextButton(onClick = {
                     dateState.selectedDateMillis?.let {
                         // Nunca hacia el futuro: los pasos que no has dado no cuentan
-                        day = (it / MILLIS_PER_DAY).coerceAtMost(today)
+                        chosenDay = (it / MILLIS_PER_DAY).coerceAtMost(today)
                     }
                     showDatePicker = false
                 }) { Text(stringResource(R.string.save_lbl)) }

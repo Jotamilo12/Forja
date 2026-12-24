@@ -15,6 +15,7 @@ import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.os.Build
+import android.os.SystemClock
 import android.provider.Settings
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
@@ -24,14 +25,20 @@ import androidx.lifecycle.lifecycleScope
 import com.jotam.mispasos.MainActivity
 import com.jotam.mispasos.MisPasosApp
 import com.jotam.mispasos.R
+import com.jotam.mispasos.data.InstallId
 import com.jotam.mispasos.data.Prefs
+import com.jotam.mispasos.data.READING_IGNORED
+import com.jotam.mispasos.data.ResetWatch
+import com.jotam.mispasos.data.SensorReading
 import com.jotam.mispasos.data.StepDao
 import com.jotam.mispasos.data.StepDatabase
 import com.jotam.mispasos.widget.DayRoll
 import com.jotam.mispasos.widget.WidgetUpdater
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import java.text.NumberFormat
 import java.time.LocalDateTime
 
@@ -55,6 +62,7 @@ class StepCounterService : LifecycleService(), SensorEventListener {
     private lateinit var dao: StepDao
     private var sensorManager: SensorManager? = null
     private val counterLock = Mutex()
+    private val resetWatch = ResetWatch()
 
     /** Número de arranques del teléfono: distingue un reinicio de una lectura atrasada. */
     private fun bootCount(): Int =
@@ -114,7 +122,6 @@ class StepCounterService : LifecycleService(), SensorEventListener {
             sensorManager?.registerListener(this, sensor, SensorManager.SENSOR_DELAY_NORMAL, 5_000_000)
         }
 
-        lifecycleScope.launch { refreshToday() }
         DayRoll.schedule(this)
     }
 
@@ -127,24 +134,40 @@ class StepCounterService : LifecycleService(), SensorEventListener {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         super.onStartCommand(intent, flags, startId)
+        // También al volver a la app o tras restaurar una copia: el total de hoy
+        // pudo cambiar. Sin sensorManager el servicio no llegó a arrancar.
+        if (sensorManager != null) lifecycleScope.launch { refreshToday() }
         return START_STICKY
     }
 
     override fun onSensorChanged(event: SensorEvent) {
         if (event.sensor.type != Sensor.TYPE_STEP_COUNTER) return
+        // El sistema reutiliza el evento: se copia antes de salir de aquí. Con el
+        // teléfono dormido las lecturas llegan tarde, por eso importa su marca.
         val counter = event.values[0].toLong()
-        val now = LocalDateTime.now()
-        val day = now.toLocalDate().toEpochDay()
-        val hour = now.hour
+        val eventNanos = event.timestamp
+        val nowNanos = SystemClock.elapsedRealtimeNanos()
+        val nowMs = System.currentTimeMillis()
         lifecycleScope.launch {
             // La lectura y los pasos se guardan juntos en una transacción, y en
             // orden de llegada, para no perder ni duplicar pasos.
             val delta = counterLock.withLock {
-                dao.recordCounter(counter, bootCount(), day, hour, prefs.lastCounter)
+                val device = withContext(Dispatchers.IO) { InstallId.get(this@StepCounterService) }
+                val reading = SensorReading(counter, bootCount(), device, eventNanos)
+                val added = dao.recordCounter(reading, nowNanos, nowMs, prefs.lastCounter)
+                when {
+                    added != READING_IGNORED -> added.also { resetWatch.clear() }
+                    // El contador bajó sin reiniciar el teléfono y ahí sigue
+                    resetWatch.onLower(counter, eventNanos) -> {
+                        resetWatch.clear()
+                        dao.recordCounter(
+                            reading, nowNanos, nowMs, prefs.lastCounter, resetConfirmed = true
+                        )
+                    }
+                    else -> READING_IGNORED
+                }
             }
-            if (delta <= 0) return@launch
-            updateNotification(dao.totalForDayOnce(day))
-            WidgetUpdater.update(this@StepCounterService)
+            if (delta > 0) refreshToday()
         }
     }
 

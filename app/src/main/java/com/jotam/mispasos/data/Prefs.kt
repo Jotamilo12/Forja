@@ -193,6 +193,14 @@ class Prefs private constructor(context: Context) {
         get() = sp.getLong(KEY_SLEEP_WAKE_DAY, -1L)
         set(value) = sp.edit().putLong(KEY_SLEEP_WAKE_DAY, value).apply()
 
+    /**
+     * true si Android ya no muestra el diálogo del permiso de actividad física:
+     * entonces el botón tiene que llevar a los ajustes del sistema.
+     */
+    var permissionBlocked: Boolean
+        get() = sp.getBoolean(KEY_PERMISSION_BLOCKED, false)
+        set(value) = sp.edit().putBoolean(KEY_PERMISSION_BLOCKED, value).apply()
+
     /** Hábitos de energía/glucosa: -1 sin responder, 0 no, 1 sí. */
     var energySweetBreakfast: Int
         get() = sp.getInt(KEY_ENERGY_Q1, -1)
@@ -262,6 +270,30 @@ class Prefs private constructor(context: Context) {
             KEY_BED_MIN, KEY_WAKE_MIN
         )
     ) { userProfile }
+
+    /** Perfil, metas y apariencia que van en la copia manual. */
+    fun backupValues(): Map<String, Any> {
+        val all = sp.all
+        return BACKUP_KEYS.mapNotNull { (key, spec) ->
+            all[key]?.takeIf(spec::accepts)?.let { key to it }
+        }.toMap()
+    }
+
+    /** Deja las claves de la copia exactamente como en [values]. Escribe en disco ya. */
+    fun restoreBackupValues(values: Map<String, Any>): Boolean {
+        val edit = sp.edit()
+        BACKUP_KEYS.keys.forEach { key ->
+            when (val v = values[key]) {
+                null -> edit.remove(key)
+                is Int -> edit.putInt(key, v)
+                is Long -> edit.putLong(key, v)
+                is Float -> edit.putFloat(key, v)
+                is Boolean -> edit.putBoolean(key, v)
+                is String -> edit.putString(key, v)
+            }
+        }
+        return edit.commit()
+    }
 
     private fun <T> keyFlow(key: String, read: () -> T): Flow<T> = multiKeyFlow(setOf(key), read)
 
@@ -342,6 +374,43 @@ class Prefs private constructor(context: Context) {
         private const val KEY_SLEEP_LAST_MS = "sleep_last_ms"
         private const val KEY_SLEEP_BED_CAND = "sleep_bed_cand_ms"
         private const val KEY_SLEEP_WAKE_DAY = "sleep_wake_day"
+        private const val KEY_PERMISSION_BLOCKED = "permission_blocked"
+
+        private val ANSWER = PrefSpec.IntIn(-1..1)
+        private val CLOCK = PrefSpec.IntIn(-1..1439)
+        private val MEASURE = PrefSpec.FloatIn(0f, 1_000_000f)
+
+        /**
+         * Lo que viaja en la copia manual. Fuera quedan la lectura del sensor y
+         * los apuntes pasajeros de este teléfono (pantalla, celebración, permiso).
+         */
+        val BACKUP_KEYS: Map<String, PrefSpec> = mapOf(
+            KEY_GOAL to PrefSpec.IntIn(1..10_000_000),
+            KEY_GOAL_DISTANCE to PrefSpec.IntIn(1..10_000_000),
+            KEY_GOAL_TYPE to PrefSpec.IntIn(GOAL_TYPE_STEPS..GOAL_TYPE_DISTANCE),
+            KEY_GOAL_PERIOD to PrefSpec.IntIn(PERIOD_DAILY..PERIOD_YEARLY),
+            KEY_THEME to PrefSpec.Text(setOf(THEME_SYSTEM, THEME_LIGHT, THEME_DARK)),
+            KEY_USER_NAME to PrefSpec.Text(),
+            KEY_USER_AGE to PrefSpec.IntIn(0..999),
+            KEY_USER_GENDER to PrefSpec.IntIn(-1..GENDER_OTHER),
+            KEY_USER_LAT to PrefSpec.FloatIn(-90f, 90f),
+            KEY_USER_LON to PrefSpec.FloatIn(-180f, 180f),
+            KEY_PROFILE_DONE to PrefSpec.Bool,
+            KEY_PROFILE_VER to PrefSpec.IntIn(0..1_000),
+            KEY_USER_WEIGHT to MEASURE,
+            KEY_USER_HEIGHT to MEASURE,
+            KEY_USER_BODYFAT to MEASURE,
+            KEY_USER_GOAL to PrefSpec.IntIn(GOAL_LOSE..GOAL_RECOMP),
+            KEY_BED_MIN to CLOCK,
+            KEY_WAKE_MIN to CLOCK,
+            KEY_SLEEP_AUTO to PrefSpec.Bool,
+            KEY_SLEEP_BEDWAKE_AUTO to PrefSpec.Bool,
+            KEY_ENERGY_Q1 to ANSWER,
+            KEY_ENERGY_Q2 to ANSWER,
+            KEY_ENERGY_Q3 to ANSWER,
+            KEY_INTAKE_DAY to PrefSpec.LongIn(-1L..400_000L),
+            KEY_INTAKE_KCAL to PrefSpec.IntIn(0..1_000_000)
+        )
 
         @Volatile
         private var instance: Prefs? = null

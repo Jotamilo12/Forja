@@ -1,5 +1,12 @@
 package com.jotam.mispasos.ui
 
+import android.Manifest
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.animateIntAsState
@@ -49,11 +56,15 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.core.app.ActivityCompat
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.jotam.mispasos.R
 import com.jotam.mispasos.data.DayTotal
 import com.jotam.mispasos.data.Prefs
 import com.jotam.mispasos.data.StepDatabase
+import com.jotam.mispasos.data.goalAverage
+import com.jotam.mispasos.data.goalPercent
 import com.jotam.mispasos.data.stepsToKcal
 import com.jotam.mispasos.data.stepsToKm
 import com.jotam.mispasos.service.StepCounterService
@@ -62,15 +73,28 @@ import com.jotam.mispasos.service.trackingPermissions
 import com.jotam.mispasos.ui.components.CelebrationOverlay
 import com.jotam.mispasos.ui.components.NeonProgressBar
 import com.jotam.mispasos.ui.components.WeekCircles
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.map
 import java.text.NumberFormat
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.Locale
-import kotlin.math.max
 import kotlin.math.roundToInt
+
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
+}
+
+/** ¿Android aún puede volver a preguntar por el permiso de actividad física? */
+private fun canAskAgain(context: Context): Boolean = context.findActivity()?.let {
+    ActivityCompat.shouldShowRequestPermissionRationale(it, Manifest.permission.ACTIVITY_RECOGNITION)
+} ?: true
+
+/** Un dato del historial junto al día al que corresponde. */
+private data class OnDay(val day: Long, val steps: Long)
 
 @Composable
 fun HomeScreen(contentPadding: PaddingValues) {
@@ -81,14 +105,13 @@ fun HomeScreen(contentPadding: PaddingValues) {
     val nf = remember(locale) { NumberFormat.getIntegerInstance(locale) }
 
     // Se actualiza solo al pasar la medianoche
-    val todayEpoch by produceState(initialValue = LocalDate.now().toEpochDay()) {
-        while (true) {
-            value = LocalDate.now().toEpochDay()
-            delay(30_000)
-        }
-    }
-    val steps by remember(todayEpoch) { dao.totalForDay(todayEpoch) }
-        .collectAsStateWithLifecycle(initialValue = 0L)
+    val todayEpoch = rememberTodayEpoch()
+    // Cada total va con su día: al cambiar la fecha, el de ayer no debe pasar por
+    // el de hoy ni un instante (celebraría de nuevo la meta ya cumplida).
+    val dayTotal by remember(todayEpoch) {
+        dao.totalForDay(todayEpoch).map { OnDay(todayEpoch, it) }
+    }.collectAsStateWithLifecycle(initialValue = OnDay(todayEpoch, 0L))
+    val steps = if (dayTotal.day == todayEpoch) dayTotal.steps else 0L
     val goalSteps by prefs.effectiveGoalFlow
         .collectAsStateWithLifecycle(initialValue = prefs.effectiveGoalSteps)
     val goalType by prefs.goalTypeFlow.collectAsStateWithLifecycle(initialValue = prefs.goalType)
@@ -101,14 +124,25 @@ fun HomeScreen(contentPadding: PaddingValues) {
         .collectAsStateWithLifecycle(initialValue = prefs.userProfile)
 
     var hasPermission by remember { mutableStateOf(hasActivityRecognitionPermission(context)) }
+    var permissionBlocked by remember { mutableStateOf(prefs.permissionBlocked) }
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) {
         hasPermission = hasActivityRecognitionPermission(context)
+        permissionBlocked = !hasPermission && !canAskAgain(context)
+        prefs.permissionBlocked = permissionBlocked
         if (hasPermission) StepCounterService.start(context)
     }
-    LaunchedEffect(hasPermission) {
+    // Al volver a la app se mira otra vez: el permiso pudo cambiar en los ajustes
+    // del sistema, y el servicio pudo haberse detenido.
+    LifecycleResumeEffect(Unit) {
+        hasPermission = hasActivityRecognitionPermission(context)
+        if (hasPermission || canAskAgain(context)) {
+            permissionBlocked = false
+            prefs.permissionBlocked = false
+        }
         if (hasPermission) StepCounterService.start(context)
+        onPauseOrDispose { }
     }
 
     // Total de todo el historial: cambia también cuando anotas una caminata a
@@ -122,24 +156,21 @@ fun HomeScreen(contentPadding: PaddingValues) {
     }
 
     // Promedio diario del período en curso, para metas por promedio
-    val periodAverage by produceState(initialValue = 0L, todayEpoch, allSteps, goalPeriod) {
-        if (goalPeriod == Prefs.PERIOD_DAILY) {
-            value = 0L
-        } else {
-            val today = LocalDate.ofEpochDay(todayEpoch)
-            val from = when (goalPeriod) {
-                Prefs.PERIOD_WEEKLY -> today.with(DayOfWeek.MONDAY)
-                Prefs.PERIOD_MONTHLY -> today.withDayOfMonth(1)
-                else -> today.withDayOfYear(1)
-            }.toEpochDay()
-            val sum = dao.dailyTotals(from, todayEpoch).sumOf { it.steps }
-            value = sum / (todayEpoch - from + 1)
-        }
+    val averageOnDay by produceState(OnDay(todayEpoch, 0L), todayEpoch, allSteps, goalPeriod) {
+        value = OnDay(
+            todayEpoch,
+            if (goalPeriod == Prefs.PERIOD_DAILY) 0L else dao.goalAverage(goalPeriod, todayEpoch)
+        )
+    }
+    val periodAverage = if (averageOnDay.day == todayEpoch) averageOnDay.steps else 0L
+    // El de la tarjeta de la semana sale de la misma cuenta
+    val weekAverage by produceState(0L, todayEpoch, allSteps) {
+        value = dao.goalAverage(Prefs.PERIOD_WEEKLY, todayEpoch)
     }
 
     val currentValue = if (goalPeriod == Prefs.PERIOD_DAILY) steps else periodAverage
     val fraction = currentValue.toFloat() / goalSteps.coerceAtLeast(1)
-    val percent = (fraction * 100).roundToInt()
+    val percent = goalPercent(currentValue, goalSteps)
 
     // Celebración una sola vez al día al llegar al 100 %
     var showCelebration by remember { mutableStateOf(false) }
@@ -192,13 +223,34 @@ fun HomeScreen(contentPadding: PaddingValues) {
                         )
                         Spacer(Modifier.height(6.dp))
                         Text(
-                            stringResource(R.string.permission_body),
+                            stringResource(
+                                if (permissionBlocked) R.string.permission_blocked_body
+                                else R.string.permission_body
+                            ),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onPrimaryContainer
                         )
                         Spacer(Modifier.height(12.dp))
-                        Button(onClick = { permissionLauncher.launch(trackingPermissions()) }) {
-                            Text(stringResource(R.string.permission_button))
+                        Button(onClick = {
+                            if (permissionBlocked) {
+                                runCatching {
+                                    context.startActivity(
+                                        Intent(
+                                            Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                            Uri.fromParts("package", context.packageName, null)
+                                        )
+                                    )
+                                }
+                            } else {
+                                permissionLauncher.launch(trackingPermissions())
+                            }
+                        }) {
+                            Text(
+                                stringResource(
+                                    if (permissionBlocked) R.string.permission_open_settings
+                                    else R.string.permission_button
+                                )
+                            )
                         }
                     }
                 }
@@ -340,11 +392,8 @@ fun HomeScreen(contentPadding: PaddingValues) {
                         (0L..6L).map { monday.plusDays(it) }
                     }
                     val totals = week.associate { it.day to it.steps }
-                    val weekSteps = days.map { totals[it.toEpochDay()] ?: 0L }
-                    val withData = weekSteps.count { it > 0L }
-                    val average = weekSteps.sum() / max(1, withData)
                     Text(
-                        text = stringResource(R.string.daily_average, nf.format(average)),
+                        text = stringResource(R.string.daily_average, nf.format(weekAverage)),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold
                     )

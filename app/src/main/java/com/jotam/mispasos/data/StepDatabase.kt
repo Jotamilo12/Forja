@@ -1,6 +1,7 @@
 package com.jotam.mispasos.data
 
 import android.content.Context
+import androidx.room.ColumnInfo
 import androidx.room.Dao
 import androidx.room.Database
 import androidx.room.Entity
@@ -14,6 +15,8 @@ import androidx.room.Transaction
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import kotlinx.coroutines.flow.Flow
+import java.time.Instant
+import java.time.ZoneId
 
 @Entity(tableName = "hourly_steps", primaryKeys = ["day", "hour"])
 data class HourlySteps(
@@ -34,7 +37,11 @@ data class DayTotal(val day: Long, val steps: Long)
 data class SensorState(
     @PrimaryKey val id: Int = 0,
     val counter: Long,
-    val boot: Int   // Settings.Global.BOOT_COUNT; -1 si el sistema no lo da
+    val boot: Int,  // Settings.Global.BOOT_COUNT; -1 si el sistema no lo da
+    /** Cuándo fue la lectura, en ns desde ese arranque; 0 = no se sabe. */
+    @ColumnInfo(defaultValue = "0") val nanos: Long = 0L,
+    /** Instalación que hizo la lectura (ver [InstallId]); "" = no se sabe. */
+    @ColumnInfo(defaultValue = "") val device: String = ""
 )
 
 /**
@@ -97,8 +104,7 @@ data class IntakeEntry(
  */
 fun walkSlices(day: Long, startMin: Int, steps: Long): List<HourlySteps> {
     if (steps <= 0L) return emptyList()
-    val minutes = ((steps + Prefs.CADENCE_STEPS_PER_MIN - 1) / Prefs.CADENCE_STEPS_PER_MIN)
-        .toInt().coerceIn(1, 24 * 60)
+    val minutes = walkMinutes(steps)
     val out = ArrayList<HourlySteps>()
     var minute = startMin.coerceIn(0, 1439)
     var left = minutes
@@ -140,32 +146,32 @@ interface StepDao {
 
     /**
      * Registra una lectura del sensor y suma la diferencia en una sola
-     * transacción. [legacyCounter] es la lectura que guardaban las versiones
-     * anteriores en preferencias (-1 si no hay), para no perder la línea base
-     * al actualizar. Devuelve los pasos sumados.
+     * transacción, en el día y la hora en que ocurrió de verdad. Devuelve los
+     * pasos sumados o [READING_IGNORED]. Las reglas están en Counting.kt.
      */
     @Transaction
     suspend fun recordCounter(
-        counter: Long, boot: Int, day: Long, hour: Int, legacyCounter: Long
+        reading: SensorReading,
+        nowNanos: Long,
+        nowMs: Long,
+        legacyCounter: Long,
+        resetConfirmed: Boolean = false
     ): Long {
         val prev = sensorState()
-        val last = prev?.counter ?: legacyCounter
-        val sameBoot = when {
-            prev == null -> true                  // dato heredado: no sabemos el arranque
-            boot < 0 || prev.boot < 0 -> true     // sistema sin BOOT_COUNT
-            else -> prev.boot == boot
+        val delta = stepsToAdd(prev, reading, legacyCounter, resetConfirmed)
+        if (delta == READING_IGNORED) return READING_IGNORED
+        if (delta > 0) {
+            val at = Instant.ofEpochMilli(readingTimeMs(prev, reading, nowNanos, nowMs))
+                .atZone(ZoneId.systemDefault())
+            addSteps(at.toLocalDate().toEpochDay(), at.hour, delta)
         }
-        val delta = when {
-            last < 0 -> 0L                        // primera lectura: solo la línea base
-            !sameBoot -> counter                  // el teléfono se reinició: contador desde 0
-            counter >= last -> counter - last
-            boot < 0 || prev == null -> counter   // sin BOOT_COUNT: bajar = reinicio
-            else -> return 0L                     // lectura atrasada del mismo arranque: se ignora
-        }
-        if (delta > 0) addSteps(day, hour, delta)
-        saveSensorState(SensorState(counter = counter, boot = boot))
+        saveSensorState(nextSensorState(prev, reading, nowNanos))
         return delta
     }
+
+    /** Primer día con pasos del historial; null si aún no hay ninguno. */
+    @Query("SELECT MIN(day) FROM hourly_steps WHERE steps > 0")
+    suspend fun firstDayWithSteps(): Long?
 
     @Query("SELECT COALESCE(SUM(steps), 0) FROM hourly_steps WHERE day = :day")
     fun totalForDay(day: Long): Flow<Long>
@@ -272,12 +278,13 @@ interface StepDao {
         Routine::class, RoutineExercise::class, CustomExercise::class,
         SensorState::class
     ],
-    version = 9,
+    version = 10,
     exportSchema = false
 )
 abstract class StepDatabase : RoomDatabase() {
     abstract fun dao(): StepDao
     abstract fun gymDao(): GymDao
+    abstract fun backupDao(): BackupDao
 
     companion object {
         // v2 agregó amigos/retos (función retirada en v3); se conservan las
@@ -398,6 +405,14 @@ abstract class StepDatabase : RoomDatabase() {
             }
         }
 
+        // v10: cuándo y en qué instalación se hizo la última lectura del sensor
+        private val MIGRATION_9_10 = object : Migration(9, 10) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `sensor_state` ADD COLUMN `nanos` INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE `sensor_state` ADD COLUMN `device` TEXT NOT NULL DEFAULT ''")
+            }
+        }
+
         @Volatile
         private var instance: StepDatabase? = null
 
@@ -409,7 +424,8 @@ abstract class StepDatabase : RoomDatabase() {
                     "steps.db"
                 ).addMigrations(
                     MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5,
-                    MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9
+                    MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9,
+                    MIGRATION_9_10
                 )
                     .build().also { instance = it }
             }

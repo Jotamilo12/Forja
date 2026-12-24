@@ -11,6 +11,8 @@ import com.jotam.mispasos.MainActivity
 import com.jotam.mispasos.R
 import com.jotam.mispasos.data.Prefs
 import com.jotam.mispasos.data.StepDatabase
+import com.jotam.mispasos.data.goalAverage
+import com.jotam.mispasos.data.goalPercent
 import com.jotam.mispasos.data.stepsToKm
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -30,18 +32,24 @@ object WidgetUpdater {
         val db = StepDatabase.get(app)
         val today = LocalDate.now().toEpochDay()
         val steps = db.dao().totalForDayOnce(today)
-        render(app, steps)
+        // Con meta por promedio, el avance es el del período y no el de hoy
+        val period = Prefs.get(app).goalPeriod
+        val average = if (period == Prefs.PERIOD_DAILY) null
+                      else db.dao().goalAverage(period, today)
+        render(app, steps, average)
     }
 
     private fun render(
         context: Context,
-        steps: Long
+        steps: Long,
+        average: Long?
     ) {
         val manager = AppWidgetManager.getInstance(context) ?: return
         val prefs = Prefs.get(context)
         val profile = prefs.userProfile
         val goal = prefs.effectiveGoalSteps
-        val percent = (steps * 100 / goal).toInt()
+        val progress = average ?: steps
+        val percent = goalPercent(progress, goal)
         val locale = context.resources.configuration.locales[0] ?: Locale.getDefault()
         val nf = NumberFormat.getIntegerInstance()
         val stepsText = nf.format(steps)
@@ -49,8 +57,9 @@ object WidgetUpdater {
         val distanceGoal = prefs.goalType == Prefs.GOAL_TYPE_DISTANCE
         val goalText = if (distanceGoal) "%.1f km".format(locale, prefs.goalDistanceM / 1000.0)
                        else nf.format(goal)
-        val currentText = if (distanceGoal) "%.1f".format(locale, stepsToKm(steps, profile))
-                          else stepsText
+        val currentText = if (distanceGoal) "%.1f".format(locale, stepsToKm(progress, profile))
+                          else nf.format(progress)
+        val averageText = context.getString(R.string.widget_average_of, currentText, goalText)
         val openApp = PendingIntent.getActivity(
             context, 0, Intent(context, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE
         )
@@ -74,7 +83,8 @@ object WidgetUpdater {
                 setProgressBar(R.id.widget_bar, 100, percent.coerceIn(0, 100), false)
                 setTextViewText(
                     R.id.widget_goal,
-                    context.getString(R.string.goal_progress, goalText)
+                    if (average != null) averageText
+                    else context.getString(R.string.goal_progress, goalText)
                 )
                 setOnClickPendingIntent(R.id.widget_root, openApp)
             }
@@ -86,7 +96,8 @@ object WidgetUpdater {
                 setTextViewText(R.id.widget_percent, "$percent %")
                 setTextViewText(
                     R.id.widget_sub,
-                    context.getString(R.string.widget_of, currentText, goalText)
+                    if (average != null) averageText
+                    else context.getString(R.string.widget_of, currentText, goalText)
                 )
                 setOnClickPendingIntent(R.id.widget_root, openApp)
             }
